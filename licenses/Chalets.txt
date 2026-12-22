@@ -1,0 +1,23 @@
+Alpine Chalet by Grab3D — CC0 1.0 Universal
+Source: https://grab3d.com/dl/alpine-chalet/alpine-chalet.glb
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+Ski Chalet by vinish.dev — Creative Commons Attribution 4.0 International
+Source: https://vinish.dev/free-3d-models/cottages-and-cabins
+Model: https://vinish-models.pages.dev/cottages-and-cabins/ski-chalet.glb
+License: https://creativecommons.org/licenses/by/4.0/
+Changes: winter material and window lighting, removal of model trees, added roof snow and foundations, and rescaling and arrangement in the ski village.
+
+Dark Planks and Stone Wall by Poly Haven — CC0 1.0 Universal
+Sources: https://polyhaven.com/a/dark_planks and https://polyhaven.com/a/stone_wall
+License: https://polyhaven.com/license
+Changes: resized for the webpage and applied to the chalet facades and foundations.
+
+Christmas Village 2 and Christmas Village Reality Capture by iray3d
+Creator: https://sketchfab.com/iray3d
+Sources: https://sketchfab.com/3d-models/christmas-village-2-5de36adc6a6b4d57b6e7387a1137f401
+and https://sketchfab.com/3d-models/christmas-village-reality-capture-0d9b8ff7f08c43eebbbc5bb172726af8
+License: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/)
+Changes: isolated individual buildings from the scans, removed the display bases and backdrops,
+reconstructed missing rear surfaces with mirrored scan geometry, simplified and rescaled the meshes,
+resized textures, and added emissive maps and terrain foundations.
