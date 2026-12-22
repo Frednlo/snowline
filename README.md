@@ -1,26 +1,28 @@
 # Snowline
 
-[在线试玩](https://cold-smoke.chenqingfu886.workers.dev/) · [修改过程](CHANGELOG.md) · [各阶段截图](preview/README.md)
+[Play online](https://cold-smoke.chenqingfu886.workers.dev/) · [Development log](CHANGELOG.md) · [Screenshot gallery](preview/README.md)
 
-Snowline 是基于 Huisky 的 [Cold Smoke](https://github.com/huiskylabs/cold-smoke) 改编的浏览器滑雪游戏。从白天出发，穿过雪村和针叶林，沿途遇到飘雪和雷暴，入夜后还能滑过粉金极光下的雪道。游戏默认显示英文。
+Snowline is a browser skiing game adapted from Huisky's [Cold Smoke](https://github.com/huiskylabs/cold-smoke). Start in daylight, ski through a snow village and a conifer forest, and stay on the mountain as snow showers and thunderstorms give way to a rose-gold aurora. The game opens in English.
 
-![Snowline 首页](preview/release-snowline-home.jpg)
+![Snowline title screen](preview/release-snowline-home.jpg)
 
-打开在线试玩页，或按下方步骤在本地运行。按回车开始，左右方向键或 A / D 转弯，空格起跳，Shift 加速，V 切换视角。自由滑时按 T 驻足观景，再按一次继续滑。滑行画面下方始终显示半透明按键提示，单板和双板可在设置中切换。
+## Controls
 
-自动天气从晴天开始，沿坡滑出约 24 米后飘小雪，约 24 秒后达到最密，维持约 10 秒，再逐渐退回小雪。之后大雪以短阵雪出现，晴天和小雪持续更久。固定日照时间时，自动天气仍会变化。空中雪花使用 Three.js 点精灵示例的五层贴图、随机点分布、粒径、旋转速度和加法混合。快速反向转弯相当于把鼠标扫到另一侧。直滑时，雪花随实际下坡位移从前方迎来，往画面两侧掠过。滑得越快，后掠越快。按 T 驻足后，雪花继续旋转，投影平滑过渡到 Three.js 演示的方式。无需按住鼠标键，移动指针就能让雪花随之扫动。 每片雪花按距离与赛道、人物、树林和房屋做遮挡判断，贴近物体表面时会平滑淡出。
+Press **Enter** to start, **← / →** or **A / D** to steer, **Space** to jump, **Shift** to tuck, and **V** to switch camera views. In Free Ski, press **T** to stop and look around, then press it again to resume. A translucent panel at the bottom of the screen keeps the controls in view. Switch between skis and a snowboard in Settings.
 
-雪面保留 Rimefall 的风蚀雪纹。赛道两侧接入 Rimefall 的山脊地形与岩面覆雪，原有赛道和近处的树林缓坡地形保留。树林有高矮不一的针叶树、弯曲的枝条和厚薄不一的积雪。滑过时碰到树枝，枝条会抖落松散雪粉和雪块。
+## Weather and terrain
 
-「菜单 → 天气 → 自动」会在晴天、小雪、大雪和雷暴之间切换。寒烟山按默认速度游玩约两分钟会遇到第一场雷暴，随后乌云散去，入夜后可看到首夜粉金极光。也可在菜单中直接选择「雷暴」。开启声音后会听到风声，以及随闪电距离延迟传来的雷声。
+**Menu → Weather → Auto** cycles through clear skies, light snow, heavy snow, and thunderstorms, even with the time of day set manually. The opening run starts clear. Light snow begins after about 24 metres, builds for about 24 seconds, holds for about 10 seconds, and eases back into light snow. Heavy snow returns later in shorter bursts. At the default pace, the first thunderstorm arrives after roughly two minutes. If sound is on, thunder follows the lightning with a delay based on distance.
 
-寒烟山从白天开场，游玩约 5 分钟后入夜并出现粉金极光，次日黎明恢复原来的天空。可在「菜单 → 天气 → 极光」随时体验粉金极光夜景。
+Mount Cold Smoke opens in daylight. The first night and its rose-gold aurora appear after about five minutes of play, and the aurora fades by dawn. Choose **Thunderstorm** or **Aurora** in the Weather menu to see either right away.
 
-寒烟山开场后的雪道两侧是沿坡延伸的雪镇。旅店、钟楼、石屋和小木屋沿压雪街道成排分布，短巷从雪道边通向镇内。屋顶保留斑驳积雪，白天的雪地反光照亮背光墙面。暖窗全天亮着，天黑或进入雷暴时会更亮。
+Wind-sculpted textures cover the snow, and snow-covered ridges rise on either side of the original run. Conifers vary in size, branch shape, and snow cover. Brush past a branch to send loose snow falling. Inns, a clock tower, stone houses, and cabins line compacted snow streets near the start. Snow reflects daylight onto shaded walls, and windows glow more brightly during thunderstorms and at night.
 
-## 构建和测试
+Snowfall uses five layers based on the Three.js point-sprite example. Flakes respond to downhill speed and turns, then transition smoothly to the stationary view when you stop. Moving the pointer sweeps the flakes across that view. Flakes fade near terrain, the skier, trees, and buildings to blend into the scene.
 
-需要 Node.js 18 或以上，无需安装依赖。
+## Build and test
+
+Requires Node.js 18 or later. No package installation is needed.
 
 ```sh
 MIN=0 node build.js
@@ -28,12 +30,10 @@ node --test
 node tools/serve.js 8080
 ```
 
-服务器运行在 `http://127.0.0.1:8080/`。使用原版联机功能时仍需要网络。
+Open `http://127.0.0.1:8080/` to play locally. Multiplayer requires an internet connection.
 
-## 源码与许可
+## Credits and licenses
 
-游戏代码沿用 Huisky 原作的 [MIT 许可](LICENSE)。雪面纹理、两侧山脊和岩面覆雪改编自 ammosu 的 Rimefall。空中雪花改编自 Three.js 的 `webgl_points_sprites` 示例。第三方组件、雪村素材和字体各自的许可见 [licenses/](licenses/)，动作数据署名见 [data/mocap/CREDITS.md](data/mocap/CREDITS.md)。
+The game code uses the [MIT License](LICENSE) from Huisky's original project. The wind-sculpted snow and flanking ridges are adapted from ammosu's Rimefall. The snowfall is adapted from the Three.js `webgl_points_sprites` example. See [third-party licenses](licenses/) for components, building models, textures, and fonts, and [motion data credits](data/mocap/CREDITS.md) for the skiing reference footage.
 
-雪村建筑改编自 iray3d 的 [Christmas Village 2](https://sketchfab.com/3d-models/christmas-village-2-5de36adc6a6b4d57b6e7387a1137f401) 和 [Christmas Village Reality Capture](https://sketchfab.com/3d-models/christmas-village-reality-capture-0d9b8ff7f08c43eebbbc5bb172726af8)，均采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。各栋建筑从扫描中独立分离，去除展台和背景后简化网格，并增加窗灯贴图和随坡地基。
-
-村庄地基采用 [Poly Haven 的 Stone Wall](https://polyhaven.com/a/stone_wall)（CC0 1.0），详情见 `licenses/Chalets.txt`。
+The snow village uses buildings adapted from iray3d's [Christmas Village 2](https://sketchfab.com/3d-models/christmas-village-2-5de36adc6a6b4d57b6e7387a1137f401) and [Christmas Village Reality Capture](https://sketchfab.com/3d-models/christmas-village-reality-capture-0d9b8ff7f08c43eebbbc5bb172726af8), both licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We isolated the buildings from the scans, removed their display bases and backgrounds, simplified the meshes, and added lit windows and slope-following foundations. The foundations use [Poly Haven's Stone Wall](https://polyhaven.com/a/stone_wall) under CC0 1.0. See [building and texture credits](licenses/Chalets.txt).
