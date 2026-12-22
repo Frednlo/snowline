@@ -16,4 +16,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(port, '127.0.0.1', () => console.log(`雪迹 · 雾凇山 http://127.0.0.1:${port}/`));
+}).listen(port, '127.0.0.1', () => console.log(`Snowline · Rimefall http://127.0.0.1:${port}/`));
