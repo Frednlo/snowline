@@ -1,0 +1,13 @@
+{
+  "name": "cold-smoke-rimefall-snow",
+  "version": "0.1.0",
+  "description": "Cold Smoke with Rimefall's wind-worked snow surface",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "MIN=0 node build.js",
+    "start": "MIN=0 node build.js && node tools/serve.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}
