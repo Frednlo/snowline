@@ -2,7 +2,7 @@
 
 [Play online](https://cold-smoke.chenqingfu886.workers.dev/) · [Development log](CHANGELOG.md) · [Screenshot gallery](preview/README.md)
 
-Snowline is a browser skiing game adapted from Huisky's [Cold Smoke](https://github.com/huiskylabs/cold-smoke). Start in daylight, ski through a snow village and a conifer forest, and stay on the mountain as snow showers and thunderstorms give way to a rose-gold aurora. The game opens in English.
+Snowline is a browser skiing game adapted from Huisky's [Cold Smoke](https://github.com/huiskylabs/cold-smoke). Start in daylight, ski through a snow village and a conifer forest, and stay on the mountain as snow showers and thunderstorms give way to a rose-gold aurora. The repository and game interface are in English.
 
 ![Snowline title screen](preview/release-snowline-home.jpg)
 

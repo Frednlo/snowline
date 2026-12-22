@@ -30,7 +30,7 @@ let tpl = fs.readFileSync(path.join(root, 'template.html'), 'utf8');
 const notices = ['Cold-Smoke.txt', 'Rimefall.txt', 'Three.js.txt', 'Chalets.txt'].map(file =>
   fs.readFileSync(path.join(root, 'licenses', file), 'utf8').trim()).join('\n\n');
 tpl = '<!--\n' + notices + '\n-->\n' + tpl;
-// the three faces ride inside the page (the same subsets the 小红书 package carries, xhs/fonts/, made by tools/fetch-xhs-fonts.js), so the
+// the three faces ride inside the page (the same subsets the Xiaohongshu mini app package carries, xhs/fonts/, made by tools/fetch-xhs-fonts.js), so the
 // title is set in its own Song wherever Google Fonts cannot be reached. The template's loader sees #faces and fetches nothing
 {
   const fd = path.join(root, 'xhs', 'fonts');
@@ -68,7 +68,7 @@ if (process.env.MIN !== '0') {
     outMin = tpl.replace('/*__JS__*/', () => min);
   } catch (e) { console.warn('esbuild not available, dist/index.html left unsqueezed:', e.message.split('\n')[0]); }
 }
-const page = html => '<!doctype html><html lang="zh-CN"><head>' +
+const page = html => '<!doctype html><html lang="en"><head>' +
   html.replace(/(<\/style>)(\s*<div id="app">)/, '$1</head><body>$2') + '</body></html>';
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), page(outMin));
 // dev variant with a full html skeleton (the artifact host adds its own)
