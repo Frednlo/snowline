@@ -12,11 +12,11 @@ const Feel = (() => {
   // the shutter (s) and the longest streak it may leave (picture heights), calm and flat out
   F.shut = [1 / 90, 1 / 50]; F.blur = [0.045, 0.11];
   // the corners drawn out toward where the lens is heading: the speeds (m/s) between which it grows (about 70 to 125 km/h). How much is the
-  // owner's call (Variants, the 场景 panel): none (as delivered), light (the corners only), or clear (as the Riders Republic reference: longer,
+  // owner's call (Variants, the Scene panel): none (as delivered), light (the corners only), or clear (as the Riders Republic reference: longer,
   // and reaching further in from the sides). Each version: [streak at the very corner at the top of that (picture heights), where it begins
   // (0 the middle of the frame, 1 the middle of a side, 1.41 a corner)]. A change is eased in over a few tenths of a second
   F.rad = [19, 35]; F.radV = { a: [0, 0.6], b: [0.045, 0.6], c: [0.085, 0.45] }; F.radK = 0; F.radC = [0.5, 0.5];
-  if (typeof Variants !== 'undefined') Variants.def('edge', '四角模糊', [['a', '无'], ['b', '轻'], ['c', '明显']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('edge', "Corner blur", [['a', "None"], ['b', "Light"], ['c', "Strong"]], 'b');
   F.radL = (F.radV[typeof Variants !== 'undefined' && Variants.val.edge] || F.radV.b).slice();
   // the air of each kind of run, in multiples of the plain day's: [snow the wind carries along the ground, glitter hanging in the air, haze].
   // The ridge stands in the wind; among the trees and in deep powder the air is full of crystals; the gully holds the cold and its mist
@@ -33,7 +33,7 @@ const Feel = (() => {
   F.chatter = 0; F.chatPx = 1.4; F.chatRot = 0;
   // (whether the picture trembles at all is the owner's pick: a off (the default: the whole frame hopping a pixel ten to twenty times a second read
   // as frames being dropped, and with the skier's body it made the run look shaky; the rub of the snow is heard, and seen in the spray), b on)
-  if (typeof Variants !== 'undefined') Variants.def('chatter', '雪面颤动', [['a', '关'], ['b', '开']], 'a');
+  if (typeof Variants !== 'undefined') Variants.def('chatter', "Snow chatter", [['a', "Off"], ['b', "On"]], 'a');
   // every snow has its grain: [how fast the picture rings (Hz), how soon a knock has died (damping, 0..1), knocks a second, how far]. Packed
   // and icy snow (the open bowl, the steeps, the ridge) is a fine fast grain; deep powder softer and slower; where the bumps of a mogul
   // field stand, and over rollers, there are fewer knocks and harder ones
@@ -92,7 +92,7 @@ const Feel = (() => {
   // F.shake); b, as said here; c, bufC times that. With b and c the tremor of F.shake is not added: it is the wind's push instead.
   F.wind = { v: 0, g: 0, b: 0, k: 0, ph: 0, amp: 0, on: 0, pc: {} }; F.gust = [3, 5, 2.5]; F.buf = [0.0019, 0.0015, 0.0009]; F.bufC = 1.9; F.buffet = [0, 0, 0];
   const WD = F.wind, WIND0 = [1.2, 0, 0.4], eddy = (o, sd) => 1.75 * (vnoise1(WD.ph + o, sd) + 0.5 * vnoise1(2.13 * WD.ph + o, sd + 1));
-  if (typeof Variants !== 'undefined') Variants.def('buffet', '风压抖动', [['a', '原样'], ['b', '轻'], ['c', '明显']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('buffet', "Wind buffet", [['a', "As was"], ['b', "Light"], ['c', "Strong"]], 'b');
 
   // what the snow does on the glass is the owner's call (Variants 'lens'): a, it melts within a third of a second into clear beads that
   // dry in F.dry seconds (as delivered; it read as rain); b, it stays snow, white and dry as it is below freezing, and the air going by
@@ -100,7 +100,7 @@ const Feel = (() => {
   // melts at all; c, the same, but what is left melts in a couple of seconds into a few small beads. Each version: [look (Post.wetLook),
   // seconds for the snow to melt, seconds for all of it to go standing still, and at 25 m/s of air]
   F.lensV = { a: [0, 0.3, 1.5, 1.5], b: [1, 14, 9, 2.6], c: [1, 1.8, 7, 2.4] };
-  if (typeof Variants !== 'undefined') Variants.def('lens', '镜头上的雪', [['a', '水珠'], ['b', '白雪被吹走'], ['c', '先白后化']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('lens', "Snow on the lens", [['a', "Droplets"], ['b', "Blown off"], ['c', "Melts"]], 'b');
   const lensPick = () => F.lensV[typeof Variants !== 'undefined' && Variants.val.lens] || F.lensV.b;
 
   // snow reaches the glass: how much (0..1: it is also how long it stays, 1 = F.dry seconds), from which side of the frame (-1 left .. 1 right)

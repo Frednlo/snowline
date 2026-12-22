@@ -26,13 +26,13 @@ const Tracks = (() => {
   let fPrev = null, gfx, cpu, wpos, count = 0, base = 0, cx = 0, cz = 0, frame = 0, saz = null, pBake, pdx = 0, pdz = -1, Dset = false, skidK = 0, vNow = null, vT = 0;
   // how far a ski beds itself into firm snow is the owner's to choose (m, standing; the soft snow lying on the pack comes on top)
   const VS = typeof Variants !== 'undefined' ? Variants : null, SINK = { a: 0.006, b: 0.013, c: 0.022 };
-  if (VS) VS.def('sink', '入雪深浅', [['a', '浅'], ['b', '适中'], ['c', '深']], 'b');
+  if (VS) VS.def('sink', "Ski sink", [['a', "Shallow"], ['b', "Medium"], ['c', "Deep"]], 'b');
   // how deep the skis ride in deep powder is the owner's too (m of soft snow over the pack, where the run is all powder): a, a hand's width,
   // the skis and boots on top of it (as delivered); b, over the boots; c, to the knees. From b on the skier rides IN the snow: the snow
   // round them is the snow's surface, the skis run under it from the boots forward, and behind the boots one furrow as wide as the two
   // skis and the legs that ploughed it opens, its walls slumped and lumpy, with a lip of loose snow along each side (the 'furrow' stamp)
   const PDEPTH = { a: 0.10, b: 0.18, c: 0.50 };   // (b 0.30 -> 0.18, owner 2026-11-12: the front of the skis must ride on top of the snow, never vanish)
-  if (VS) VS.def('pdepth', '粉雪深度', [['a', '浮在面上'], ['b', '没过靴子'], ['c', '没过膝盖']], 'b');
+  if (VS) VS.def('pdepth', "Powder depth", [['a', "On top"], ['b', "Boot deep"], ['c', "Knee deep"]], 'b');
   T.deep = 0;      // 0..1: how far the skis are riding in the snow rather than on it (0 on anything but deep powder, and in version a)
   const prev = [null, null], plPrev = [0, 0], trail = [], ft = [[0, 0, 0, 0], [0, 0, 0, 0]];
   const su = { p: [0, 0, 0, 0], e: null, w: [0, 0, 0, 0], s: [0, -1, 0, 0] }, wu = { p: [0, 0, 0, 0], c: null }, LIT0 = [0, 1, 0, 0];      // (LIT0: no wall toward the sun, all of the sky, level snow)

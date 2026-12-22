@@ -13,17 +13,17 @@ const SEG_TYPES = {
   powder:  { slope: 0.42, hw: 46, dish: 2.2, shoulder: 0.30, gul: 0, gw: 14, gAmp: 0, rollA: 0.5, rollL: 60, mog: 0, forest: 0.45, glade: 0.12, powder: 1, ridge: 0, mean: 0.9, kick: 0, enc: 0, gU: 0 },
   ridge:   { slope: 0.30, hw: 14, dish: -0.8, shoulder: 0.30, gul: 0, gw: 14, gAmp: 0, rollA: 0.5, rollL: 46, mog: 0, forest: 0.15, glade: 0, powder: 0.2, ridge: 1, mean: 0.45, kick: 0, enc: 0, gU: 0 },
   moguls:  { slope: 0.40, hw: 22, dish: 1.4, shoulder: 0.38, gul: 0, gw: 14, gAmp: 0, rollA: 0, rollL: 40, mog: 1, forest: 0.8, glade: 0, powder: 0.1, ridge: 0, mean: 0.6, kick: 0, enc: 0, gU: 0 },
-  // (经典编排 only: a narrow lane through tall forest that winds, the trees close at its edges; never dealt on a random mountain)
+  // (Classic layout only: a narrow lane through tall forest that winds, the trees close at its edges; never dealt on a random mountain)
   corridor: { slope: 0.2, hw: 13, dish: 0.9, shoulder: 0.5, gul: 0, gw: 14, gAmp: 0, rollA: 0.3, rollL: 32, mog: 0, forest: 1.0, glade: 0, powder: 0.5, ridge: 0, mean: 0.4, kick: 0, enc: 1, gU: 0 },
 };
 const SEG_KEYS = ['slope', 'hw', 'dish', 'shoulder', 'gul', 'gw', 'gAmp', 'rollA', 'rollL', 'mog', 'forest', 'glade', 'powder', 'ridge', 'mean', 'kick', 'enc', 'gU'];
-const SEG_NAMES = { bowl: '开阔大坡', steeps: '陡坡', glade: '树林', rollers: '起伏', gully: '雪槽', kickers: '跳台', powder: '深粉雪', ridge: '山脊', moguls: '蘑菇', corridor: '林道' };
+const SEG_NAMES = { bowl: "Open Bowl", steeps: "The Steeps", glade: "Glade", rollers: "Rollers", gully: "Gully", kickers: "Kickers", powder: "Deep Powder", ridge: "Ridge", moguls: "Moguls", corridor: "Forest Lane" };
 // how fast each kind of run is covered (metres of mountain per second, measured with the test pilot, who weaves): its length is set so
 // that it lasts about half a minute
 // (re-measured for the feel the owner chose, 2026-11-13 (Variants 'feel' b: deep powder drags, a hard turn at speed washes out): the
 // pilot's speed on two fixed mountains, scaled from the old figures by b over a)
 const SEG_PACE = { bowl: 18.7, steeps: 28.6, glade: 11.6, rollers: 14.1, gully: 14.6, kickers: 17.0, powder: 10.8, ridge: 21.2, moguls: 15.3, corridor: 12.5 };
-// ---- the richer mountain (Variants 'terr' b) and how much of it there is (Variants 'tdiff': 轻松 / 标准 / 野雪). With 'terr' a the
+// ---- the richer mountain (Variants 'terr' b) and how much of it there is (Variants 'tdiff': Easy / Standard / Ungroomed). With 'terr' a the
 // mountain is the one it always was, to the last bit, whatever 'tdiff' says. With b three things come onto it, each from a random stream of
 // its own, so the deck, the runs and the jumps of a seed stay what they are:
 //   the pitch changes along the run: a run is no longer one even slope but steeper and easier pitches, with a rollover where it steepens
@@ -45,31 +45,31 @@ const TERR_K = {
   kickers: [0.4, 0.5, 0.4], powder: [1, 0.9, 1.2], ridge: [0.8, 0, 0.3], moguls: [0.6, 0.6, 0.3], corridor: [0.5, 0, 0.3],
 };
 if (typeof Variants !== 'undefined') {
-  Variants.def('terr', '地形', [['a', '原来'], ['b', '丰富']], 'b');
-  Variants.def('tdiff', '地形难度', [['a', '轻松'], ['b', '标准'], ['c', '野雪']], 'b');
+  Variants.def('terr', "Terrain", [['a', "Original"], ['b', "Varied"]], 'b');
+  Variants.def('tdiff', "Terrain difficulty", [['a', "Easy"], ['b', "Standard"], ['c', "Ungroomed"]], 'b');
   // how steep the mountain is (owner, 2026-11-14: make the slope a choice. The review found the runs steeper than real ones: a bowl about
   // 20 degrees, a red run, and the steeps about 31, a steep black, so a skier just weaving runs at 80-120 km/h, where a real one averages
   // 40-45). a: as it was. b: real piste pitches (x0.75: a bowl about 15 degrees, a blue-red; the steeps about 24, a black). c: gentle
   // (x0.6: the steeps about 20 degrees). Every run's fall is scaled, nothing else: the deck, the features and their places stay the
-  // same random draws, and speed falls by physics alone (no brakes anywhere). On top of 地形难度 (whose levels scale slope as well)
-  Variants.def('slope', '坡度', [['a', '原来'], ['b', '真实雪道'], ['c', '平缓']], 'a');
-  // 雪道 (owner, 2026-11-17: the mountain is fixed now, so make its run a designed, classic one, and lay it out like a Chinese garden: it winds,
+  // same random draws, and speed falls by physics alone (no brakes anywhere). On top of Terrain difficulty (whose levels scale slope as well)
+  Variants.def('slope', "Slope angle", [['a', "Original"], ['b', "Realistic piste"], ['c', "Gentle"]], 'a');
+  // Piste (owner, 2026-11-17: the mountain is fixed now, so make its run a designed, classic one, and lay it out like a Chinese garden: it winds,
   // the view is hidden and then given back, sometimes you are down inside the trees or the land). a: the runs dealt from the seed as before.
-  // b: 经典编排, the first lap is a set order of stations (ROUTE below) that alternates 藏 (a winding lane closed in by forest, a deep U
-  // gully) and 露 (out onto a crest that looks down the valley at the city in the clouds), then the dealt runs carry on as before.
-  // Live for everyone since 2026-11-17 (owner: 合并上线).
-  Variants.def('route', '雪道', [['a', '随机'], ['b', '经典编排']], 'b');
-  // 雪道清障 (owner, 2026-11-17: no trees in the middle of the U gully). The lone groups of trees out on the run were placed knowing nothing of
+  // b: Classic layout, the first lap is a set order of stations (ROUTE below) that alternates (a winding lane closed in by forest, a deep U
+  // gully) and (out onto a crest that looks down the valley at the city in the clouds), then the dealt runs carry on as before.
+  // Live for everyone since 2026-11-17 .
+  Variants.def('route', "Piste", [['a', "Random"], ['b', "Classic layout"]], 'b');
+  // Piste clearing (owner, 2026-11-17: no trees in the middle of the U gully). The lone groups of trees out on the run were placed knowing nothing of
   // the lines the run is built round, so they stood on the gully's floor, in a jump's run-in and landing and in the mogul field's smooth
   // channel. b keeps those lines clear. a: as it was
-  Variants.def('rclear', '雪道清障', [['a', '原来'], ['b', '雪道上无树']], 'b');
+  Variants.def('rclear', "Piste clearing", [['a', "Original"], ['b', "No trees on piste"]], 'b');
   // (a change lays the same mountain out again)
-  // 跳台 (owner, 2026-11-26: "跳台可以多加几种错落开，就是可以有几个选择"). a: as it was, one line of flagged kickers down the middle of a
+  // Kickers (owner, 2026-11-26: ). a: as it was, one line of flagged kickers down the middle of a
   // kicker run, to the last bit. b: jumps in three sizes by how long they keep a rider in the air (small humps in a row, a medium and a
   // large kicker), laid side by side in a kicker run as three lanes whose lips are staggered down the hill, merging after each group so a
   // rider can change lane; and on the other runs a few jumps beside the main line (a side hit on the edge, a row of small humps, a medium
   // kicker). Each has a way past it that does not jump. On a random stream of its own (jrng): nothing else on the mountain moves
-  Variants.def('jumps', '跳台', [['a', '原来'], ['b', '错落']], 'b');
+  Variants.def('jumps', "Kickers", [['a', "Original"], ['b', "Scattered"]], 'b');
   Variants.on((n, v, init) => { if (!init && (n === 'terr' || n === 'tdiff' || n === 'slope' || n === 'route' || n === 'rclear' || n === 'jumps') && typeof App !== 'undefined' && App.ready && App.newMountain) App.newMountain(Course.seed); });
 }
 // slope scale and how much further a run of ~30 s then reaches (pace: the test pilot's distance over 30 s against a, 2026-11-14)
@@ -85,7 +85,7 @@ const Course = ((vn1, vn2, h2U) => {
   // a: as it was (a dense field of tall, pointed bumps: 0.5-1.3 m, faces to about 40 degrees). b: a resort field skiers made, as measured
   // (Physics Today: natural moguls about 5.7 m apart, a checkerboard; 0.4-0.8 m tall): lower, rounder, a little uneven. c: a built FIS
   // course (moguls about 3.5-4 m apart down the line, 26-28 degree pitch), close, tall and regular
-  Variants.def('mogf', '蘑菇形状', [['a', '原来'], ['b', '雪场'], ['c', '比赛']], 'b');
+  Variants.def('mogf', "Mogul shape", [['a', "Original"], ['b', "Resort"], ['c', "Competition"]], 'b');
   const MOGF = {
     a: { L: 5.2, W: 4.2, H: 0.92, B0: 0.58, B1: 0.84, Q: 0.62, R: 0, J: 0.13, I: 1 },
     b: { L: 5.6, W: 5.0, H: 0.58, B0: 0.65, B1: 0.7, Q: 0.58, R: 0.7, J: 0.22, I: 1 },
@@ -103,7 +103,7 @@ const Course = ((vn1, vn2, h2U) => {
   // running integrals carried across chunks
   const integ = new Map();   // chunkIndex -> {baseY, rollPh, gPh} at chunk start
 
-  // ---- one number makes the mountain. C.seed is that number (1..999999); outside dev it stays HOME (寒烟山). KEY is that number hashed, and every
+  // ---- one number makes the mountain. C.seed is that number (1..999999); outside dev it stays HOME (Mount Cold Smoke). KEY is that number hashed, and every
   // random choice in this module hangs on it: the deck of runs (rng, toss), every noise field, every hash. For seed HOME the key is 0, which
   // leaves each of them exactly what it was when there was only one mountain: HOME (the test harness boots on it) is that mountain's ground
   // to the last bit, its runs in the order deal() gives them now; with C.classic set, in the order they had: the first mountain itself.
@@ -133,37 +133,37 @@ const Course = ((vn1, vn2, h2U) => {
     return C.seed;
   };
   C.reset = C.setSeed;
-  // Official mountains (id, seed, Chinese name, English name). Play opens on the first, 寒烟山. `released` ones are offered in 滑过的山;
+  // Official mountains (id, seed, name). Play opens on the first, Mount Cold Smoke. `released` ones are offered in Mountains skied;
   // a mountain the player has skied stays on their list too. A later mountain is another entry here.
   C.mountains = [
-    { id: 'hanyan', seed: HOME, zh: '寒烟山', en: 'Mount Cold Smoke', style: 'hanyan', alpine: false, released: true },
-    { id: 'tianji', seed: 261126, zh: '天脊峰', en: 'Grand Crest', style: 'alpine', alpine: true, released: true },
-    { id: 'danya', seed: 261127, zh: '丹崖谷', en: 'Red Rock Crest', style: 'redrock', alpine: true, released: true },
+    { id: 'hanyan', seed: HOME, en: 'Mount Cold Smoke', style: 'hanyan', alpine: false, released: true },
+    { id: 'tianji', seed: 261126, en: 'Grand Crest', style: 'alpine', alpine: true, released: true },
+    { id: 'danya', seed: 261127, en: 'Red Rock Crest', style: 'redrock', alpine: true, released: true },
   ];
   C.mountainBySeed = n => { const s = n == null ? C.seed : Math.floor(+n) || 0; return C.mountains.find(q => q.seed === s) || null; };
-  C.mountainName = n => { const m = C.mountainBySeed(n); return m ? m.zh : ''; };
+  C.mountainName = n => { const m = C.mountainBySeed(n); return m ? m.en : ''; };
 
-  // ---- 经典编排 (Variants 'route' b): the first lap of the mountain is laid out by hand, station by station, the way a Chinese garden leads a
-  // walker: the view is screened before it is given (欲扬先抑), the way winds so that what lies ahead is hidden (曲径通幽), each turn shows
-  // something else (步移景异), and the far country, the city standing in the cloud sea, is borrowed into the picture at the moments the run
-  // opens toward it (借景). 藏: a lane through tall forest that winds (corridor), a U gully with walls taller than the lens. 露: out of the
+  // ---- Classic layout (Variants 'route' b): the first lap of the mountain is laid out by hand, station by station, the way a Chinese garden leads a
+  // walker: the view is screened before it is given, the way winds so that what lies ahead is hidden, each turn shows
+  // something else, and the far country, the city standing in the cloud sea, is borrowed into the picture at the moments the run
+  // opens toward it. The screened sections include a winding forest lane and a deep U gully. The open sections lead out of the
   // trees onto a crest, the run swung round to face the city. Each station: type; sec (seconds it lasts, about); wind (how far the run
   // swings either way in its S bends, rad) and lam (metres from one bend to the next of the same hand); aim (the run turns to face the city);
   // U (the gully as a U with a flat floor and steep walls). After the last station the dealt runs carry on as on any mountain.
   const AIM = 0.14;        // the city in the clouds stands this far (rad) to the right of straight down the mountain (16_vista.js V.cityAz)
   const ROUTE = [
-    { type: 'bowl' },                                            // 起点：开阔大坡，看得见云海和城（露），标题页也在这里
-    { type: 'corridor', sec: 26, wind: 0.5, lam: 240 },          // 入林：窄道、S 弯、高树贴着道边（藏）
-    { type: 'steeps', aim: 1 },                                  // 出林：坡顶一翻，整条山谷和城一下子都在眼前（露）
-    { type: 'glade', enc: 0.45, wind: 0.25, lam: 300 },          // 树林：树间漏出远景（半藏）
-    { type: 'kickers' },                                         // 跳台
-    { type: 'gully', U: 1, wind: 0.3, lam: 360, sec: 32 },       // U 型雪槽：墙比镜头高，槽顶一排树框住天（藏）
-    { type: 'ridge', aim: 1 },                                   // 山脊：最大的一次开阔（露）
-    { type: 'moguls' },                                          // 蘑菇：平滑通道保留
-    { type: 'corridor', sec: 22, wind: 0.55, lam: 220 },         // 第二段林道，弯更急（藏）
-    { type: 'powder', aim: 1 },                                  // 出林到粉雪大坡（露）
-    { type: 'rollers', enc: 0.3, wind: 0.2, lam: 300 },          // 林间起伏：每个坡顶一藏一露
-    { type: 'steeps', enc: 0.6, wind: 0.32, lam: 300 },          // 收尾：林中陡槽，窄、急、看不远（藏），出去就是下一圈的开阔
+    { type: 'bowl' }, // Open bowl with views of the city and cloud sea. Also the title-screen location.
+    { type: 'corridor', sec: 26, wind: 0.5, lam: 240 }, // Narrow S-bends between tall trees.
+    { type: 'steeps', aim: 1 }, // A crest opens onto the valley and city.
+    { type: 'glade', enc: 0.45, wind: 0.25, lam: 300 }, // Glimpses of the distant scenery through the trees.
+    { type: 'kickers' }, // Kickers.
+    { type: 'gully', U: 1, wind: 0.3, lam: 360, sec: 32 }, // A deep U-shaped gully framed by trees at the rim.
+    { type: 'ridge', aim: 1 }, // The widest view on the first lap.
+    { type: 'moguls' }, // A smooth lane runs through the moguls.
+    { type: 'corridor', sec: 22, wind: 0.55, lam: 220 }, // A second forest lane with tighter turns.
+    { type: 'powder', aim: 1 }, // The forest opens into a wide powder bowl.
+    { type: 'rollers', enc: 0.3, wind: 0.2, lam: 300 }, // Wooded rollers alternate open and screened views.
+    { type: 'steeps', enc: 0.6, wind: 0.32, lam: 300 }, // A narrow, steep chute opens onto the next lap.
   ];
   C.ROUTE = ROUTE;
   function routeType() { const st = ROUTE[C.segs.length]; dealt.push(st.type); hand = []; return st.type; }
@@ -270,7 +270,7 @@ const Course = ((vn1, vn2, h2U) => {
   // ---- (Variants 'jumps' b) the sizes, by the air they give a rider going over them at a kicker run's pace (16-20 m/s; measured with
   // tools/jump-air.js): S a row of small humps, 0.4-0.7 s, a shifty or a 180; M a flagged kicker, about a second, grabs, a 360, a flip;
   // L a big flagged kicker with a longer landing, 1.4 s and more with the jump held, for the 540s and 720. sz rides on the feature
-  // (Gates puts one pair of flags on an M and three on an L; the rings pick a lane by 光圈难度)
+  // (Gates puts one pair of flags on an M and three on an L; the rings pick a lane by Ring difficulty)
   const JS = {
     S: r => ({ len: 8, wid: 5.5, h: 0.85 + 0.25 * r() }),
     M: r => ({ len: 14 + 2 * r(), wid: 8 + 1.5 * r(), h: 1.5 + 0.3 * r(), mark: true }),
@@ -465,7 +465,7 @@ const Course = ((vn1, vn2, h2U) => {
     return e;
   }
   // the ways down at s, as offsets from the run's centre line: the run (0) and each lane that has left it by then (for test pilots)
-  // (the same lanes with what each is: { u, kind 'gully' | 'trees', w half-width }, for whoever lays a way through them: 92_rings.js 越野线)
+  // (the same lanes with what each is: { u, kind 'gully' | 'trees', w half-width }, for whoever lays a way through them: 92_rings.js Backcountry line)
   C.waysK = function (s) { const out = [], ln = LV ? lanesAt(s) : null; if (ln) for (const l of ln) if (s > l.s0 + 20 && s < l.s1 - 20) out.push({ u: laneU(l, s), kind: l.kind, w: l.w }); return out; };
   C.ways = function (s) { const out = [0], ln = LV ? lanesAt(s) : null; if (ln) for (const l of ln) if (s > l.s0 + 20 && s < l.s1 - 20) out.push(laneU(l, s)); return out; };
   // (for the game) how far off any way down the skier is: 0 or less on the run or in a lane
@@ -608,12 +608,12 @@ const Course = ((vn1, vn2, h2U) => {
         base64[i] = y; c[o + F.cx] = C.route ? cxI : centre(s, p.mean); c[o + F.enc] = p.enc; c[o + F.gU] = p.gU; c[o + F.hw] = p.hw; c[o + F.dish] = p.dish; c[o + F.shoulder] = p.shoulder; c[o + F.gul] = p.gul; c[o + F.gw] = p.gw;
         c[o + F.goff] = p.gAmp * Math.sin(gph); c[o + F.roll] = p.rollA * Math.sin(rph); c[o + F.mog] = p.mog; c[o + F.forest] = p.forest; c[o + F.glade] = p.glade; c[o + F.powder] = p.powder; c[o + F.ridge] = p.ridge;
         if (LV) { const sd = sideAt(s), nr = 1 - p.ridge; c[o + F.tilt] = sd[0] * nr; c[o + F.bank] = sd[1] * nr; }
-        // (经典编排) a lane's bends are banked: the snow on the outside of each bend is piled into a berm a skier can lean into and ride
+        // (Classic layout) a lane's bends are banked: the snow on the outside of each bend is piled into a berm a skier can lean into and ride
         // round, as skiers' own turns build them on a narrow way through trees (the outside is the side the run turns away from)
         if (C.route && p.enc > 0.3) { const k = clamp((headAt(s + 6) - headAt(s - 6)) / 12 * 75, -1, 1); c[o + F.bank] += -2.2 * k * smooth(0.3, 0.8, p.enc); }
         if (i < CH) {
           const p2 = paramsAt(s + 0.5, _pp); if (LV) y -= p2.slope * pitchAt(s + 0.5); else y -= p2.slope; rph += TAU / p2.rollL; gph += TAU / (78 + 42 * p2.gU);
-          // (经典编排: the centre line is the heading summed metre by metre, eased in over the first 300 m from straight down)
+          // (Classic layout: the centre line is the heading summed metre by metre, eased in over the first 300 m from straight down)
           if (C.route) cxI += Math.tan(clamp(headAt(s + 0.5), -0.9, 0.9)) * smooth(0, 300, s + 0.5);
         }
       }
@@ -670,10 +670,10 @@ const Course = ((vn1, vn2, h2U) => {
     wt = 1 / wt; _er[0] = v * wt; _er[1] = gx * wt; _er[2] = gz * wt;
   }
 
-  // the U gully (经典编排): a flat floor UF*gw either side of the trough's line, then walls that rise over UW*gw as a half cosine, steepest
+  // the U gully (Classic layout): a flat floor UF*gw either side of the trough's line, then walls that rise over UW*gw as a half cosine, steepest
   // (about 40 degrees) half way up and level again at the rim, so riding up one and over the top never meets a lip. The wall on the outside of
   // each meander stands taller (the cut bank of a stream) and the inside one lower: that is where the line climbs. Depth 0..1 (times gul)
-  // (用户 2026-11-18 22:29 UTC: 现在的雪槽是不是太平了？之前是比较圆滑的，现在像梯形，之前像一个 U 型槽) the flat floor of 0.5 gw either side
+  // (player 2026-11-18 22:29 UTC: ?: U ) the flat floor of 0.5 gw either side
   // and 1.25 gw walls read as a trapezoid: a flat strip, a hard bend, a straight-looking wall. Now the floor is all but gone (0.1 gw) and the
   // half cosine runs over 1.6 gw: the bottom is one round curve that turns into the walls (about 9 m radius at the bottom, walls about
   // 30 degrees at their steepest, as the old bell's 27, not 40), still level at the rim, so riding up and over never meets a lip
@@ -872,7 +872,7 @@ const Course = ((vn1, vn2, h2U) => {
       d *= 1 - smooth(260, 620, e + 120 * vnoise2(x / 300, z / 300, 22));       // tree line: bare snow and rock higher up the walls
       d *= 1 - c.ridge * smooth(0, 30, e);
     }
-    // (经典编排) a lane through the forest: the trees stand close at its edges, a wall of trunks either side, deep and unbroken (enc)
+    // (Classic layout) a lane through the forest: the trees stand close at its edges, a wall of trunks either side, deep and unbroken (enc)
     if (c.enc > 0.01 && e > 0.8) { const pt = 0.55 + 0.45 * vnoise2(x / 70, z / 70, 21); d = Math.max(d, c.enc * smooth(0.8, 4.5, e) * (0.8 + 0.2 * pt) * (1 - smooth(70, 140, e))); }
     // (and the U gully: a row of trees along each rim, back from the top of the wall, that frames the sky from the floor; out on the run's
     // own snow the clearing below takes them off again, so the row stands where the run ends)
@@ -907,7 +907,7 @@ const Course = ((vn1, vn2, h2U) => {
     if (c.gul > 0.3) { const a = Math.abs(u - c.goff), r = c.gU > 0.5 ? (UF + UW) * c.gw + 1 : c.gw * 1.3; k *= 1 - smooth(0.3, 1.5, c.gul) * (1 - smooth(r, r + 3, a)); }
     if (!C.rclear) return k;
     // the run itself is bare snow from edge to edge: no lone groups out on it, nothing on a gully's banks between its two rim rows. Only the
-    // 树林 glade keeps its trees, because skiing between them is what that stretch is for
+    // Glade glade keeps its trees, because skiing between them is what that stretch is for
     k *= lerp(smooth(c.hw - 1, c.hw + 1.5, au), 1, smooth(0.3, 0.7, c.glade));
     if (c.mog > 0.05) k *= lerp(1, smooth(4.5, 8, Math.abs(u - 0.5 * c.hw * vnoise1(s / 105 + 7.3, C.seed + 31))), smooth(0.05, 0.3, c.mog));
     const b0 = Math.floor(s / 32);
@@ -967,7 +967,7 @@ const Course = ((vn1, vn2, h2U) => {
     }
   };
 
-  // ---- 一起滑: the mountain loops (owner, 2026-11-22 22:28 UTC: "这个应该是无缝衔接的…不需要出现雾，然后重新load一下" — reaching the
+  // ---- Ski together: the mountain loops (owner, 2026-11-22 22:28 UTC: — reaching the
   // bottom must not cover the picture and load the top again). From B on, the land is the land from A on again, moved as one piece (dX across,
   // dY down, L along): the same snow, trees, jumps and rocks, so a skier who goes on past B is simply skiing the top again, with nothing to cut
   // to. Over the last T metres before B the shapes ease from one into the other; the things that stand on the land (trees, jumps, rocks,

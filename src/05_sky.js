@@ -287,16 +287,16 @@ const Sky = (() => {
   // cirrus gone wrong: real cirrus lies in parallel streaks along the wind) and by night (it crowds the moon, the city and the clouds into one
   // corner). [day, night] multipliers on nebDay and nebNight
   const NebDayV = { a: 1, b: 0.27, c: 0 }, NebNightV = { a: 1, b: 0.65 };
-  Variants.def('nebday', '白天星云', [['a', '现在的'], ['b', '很淡'], ['c', '没有']], 'a');
-  Variants.def('nebnight', '夜空星云', [['a', '现在的'], ['b', '淡些']], 'a');
-  Variants.def('moon', '夜里的月亮', [['a', '月牙'], ['b', '盈凸']], 'b');
-  // the night's show (the owner: nebula and aurora together are too busy, "它们不能同时出现"): each night is a nebula night, an aurora night
+  Variants.def('nebday', "Daytime nebula", [['a', "Current"], ['b', "Very faint"], ['c', "None"]], 'a');
+  Variants.def('nebnight', "Nighttime nebula", [['a', "Current"], ['b', "Fainter"]], 'a');
+  Variants.def('moon', "Moon at night", [['a', "Crescent"], ['b', "Gibbous"]], 'b');
+  // the night's show (the owner: nebula and aurora together are too busy, ): each night is a nebula night, an aurora night
   // or, now and then, a plain night of stars alone; never both. The pick is made per night (from the mountain's seed and which night it
   // is), so it changes only in the high afternoon, when the nebula is a pale ghost and the aurora is out anyway; the nebula then fades with the dusk on
   // an aurora night, and the aurora only comes up with the stars, so the two never share the sky even for a moment.
   // a = they take turns night by night, b = by chance (nebula 45%, aurora 35%, stars alone 20%), c = no aurora (the nebula every night)
-  Variants.def('aurora', '极光', [['a', '和星云轮流'], ['b', '随机'], ['c', '关']], 'b');
-  Variants.def('alpbg', '天脊远景', [['a', '3D程序化'], ['b', '2.5D深度视差']], 'b');
+  Variants.def('aurora', "Aurora", [['a', "Takes turns with nebula"], ['b', "Random"], ['c', "Off"]], 'b');
+  Variants.def('alpbg', "Grand Crest vista", [['a', "3D procedural"], ['b', "2.5D depth parallax"]], 'b');
   S.auroraK = 0.35;
   S.show = function () {
     const v = Variants.val.aurora; if (v === 'c') return 'nebula';
@@ -657,7 +657,7 @@ fn alpinePhoto(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
   let hd: vec3f = normalize(vec3f(d.x, max(d.y, -0.02) * 0.4 + 0.03, d.z));
   var airCol: vec3f = skyLut(hd) + U.sunCol.rgb * (hg(mu, 0.72) * 0.55 + hg(mu, 0.2) * 0.15) * 0.25;
   c = mix(c, airCol, 0.03 * dayK);
-  // Discrete, thin, wispy drifting alpine cloud patches ("一小块一小块薄薄的云") on the mid-mountain slopes & peaks,
+  // Discrete, thin, wispy drifting alpine cloud patches on the mid-mountain slopes & peaks,
   // with mountain-peak occlusion so far puffs pass behind the nearer spires and mid-slope wisps drift across the flanks.
   let tm: f32 = U.camPos.w;
   let cloudSun: vec3f = vec3f(1.0, 0.99, 0.98) * (M.fr.rgb * (0.65 + 0.55 * hg(mu, 0.6)) + U.ambSky.rgb * 1.35);
@@ -671,7 +671,7 @@ fn alpinePhoto(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
   let farMask: f32 = smoothstep(0.58, 0.84, pFarA * 0.68 + pFarB * 0.32) * smoothstep(0.01, 0.08, el) * smoothstep(0.27, 0.12, el);
   let farCloud: f32 = farMask * (0.25 + 0.75 * skyBlue) * (1.0 - nearRock * 0.92) * 0.62;
   c = mix(c, mix(cloudBase, cloudSun, smoothstep(0.58, 0.82, pFarA)), farCloud);
-  // Layer 2 (MID, half-mountain small thin cloud patches "半山腰一小块一小块的薄云"):
+  // Layer 2 (MID, half-mountain small thin cloud patches ):
   // Stretched horizontally into delicate lens/ribbon puffs drifting across the mid-slopes, with clear gaps between every puff!
   let pMidA: f32 = fbm2(vec2f(az * 4.4 - tm * 0.012 + 9.2, el * 28.0 + 3.7));
   let pMidB: f32 = fbm2(vec2f(az * 9.2 - tm * 0.017 + 1.8, el * 46.0 - 1.5));

@@ -15,11 +15,11 @@ const Wind = (() => {
   const W = { enabled: true, NS: 32, PS: 40, PC: 64, NG: 2000, BOX: 64, tries: 4, far: 2600,
     stats: { plumes: 0, found: 0, tried: 0, ground: 0, ms: 0 } };
   // the owner's choice: a no wind-blown snow (as it was), b smoke off the crests and drift along the ground, c the same, more of it
-  if (typeof Variants !== 'undefined') Variants.def('drift', '风吹雪', [['a', '无'], ['b', '有'], ['c', '更强']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('drift', "Blowing snow", [['a', "None"], ['b', "On"], ['c', "Stronger"]], 'b');
   // the smoke off the crests: a, as delivered (lit by the sun's own colour, so at the golden hour and at sunset a thin wisp over a deep blue
   // sky came out tan, a brown feather or a stalk of dry grass, and a few wisps were thrown far up off the ridge); b, as the photographs show
   // spindrift: a white veil lying close along the crest, its wisps half as high again at most and wider, so they run together
-  if (typeof Variants !== 'undefined') Variants.def('plume', '└ 山脊雪烟', [['a', '原来'], ['b', '白纱']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('plume', "Ridge spindrift", [['a', "Original"], ['b', "Veil"]], 'b');
   const KV = { a: 0, b: 1, c: 1.8 };
   let gfx, pipeSmoke, pipeGlint, pipeGround, dataTex, data, rnd = RNG(4517), kv = 1, nAct = 32, dirty = false;
   const slots = [], off = [0, 0];

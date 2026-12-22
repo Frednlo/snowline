@@ -1,32 +1,32 @@
 // ---------------------------------------------------------------- how much this device is asked to draw
-// Three levels. 高 is the game as designed and stays the level of every computer and every strong phone. A weaker phone (a mid-range Android
+// Three levels. High is the game as designed and stays the level of every computer and every strong phone. A weaker phone (a mid-range Android
 // GPU, say) starts lower, and any device that cannot hold its frame rate steps down by itself: first the picture is drawn a little smaller
 // (the governor in 99_main.js), then a level down. What a level changes is chosen to be hard to see: the sharpness the picture is drawn at,
 // the shadow map, the motion blur, how thick the fine snow in the air is and how much glitter the edges throw. Nothing is switched off at
-// 均衡; 流畅 also drops the motion blur and draws the farthest trees a little nearer.
-//   Quality.pick   'auto' (the default), or 0 / 1 / 2 chosen in 设置 (kept like the other settings)
+// Balanced; Performance also drops the motion blur and draws the farthest trees a little nearer.
+// Quality.pick 'auto' (the default), or 0 / 1 / 2 chosen in Settings (kept like the other settings)
 //   Quality.tier   the level in use; Quality.L its numbers
 //   Quality.on(fn) hears every change of level (99_main.js applies it)
-// The level an automatic device settles at is remembered, so a phone that needed 流畅 starts there next time instead of stuttering first.
+// The level an automatic device settles at is remembered, so a phone that needed Performance starts there next time instead of stuttering first.
 const Quality = (() => {
   const LEVELS = [
-    { name: '高', maxDpr: 2, maxPx: 3.4e6, floor: 0.75, shadow: 2048, blur: true, dust: 1, glitter: 1, far: 460, bloom: 6, grain: 1, wind: 1, shLv: 2, patch: 0, tsh: 0, tmip: 1 },
-    { name: '均衡', maxDpr: 1.25, maxPx: 1.2e6, floor: 0.75, shadow: 1536, blur: true, dust: 0.75, glitter: 0.7, far: 460, bloom: 6, grain: 0.75, wind: 1, shLv: 2, patch: 1, tsh: 0, tmip: 2 },
-    { name: '流畅', maxDpr: 1, maxPx: 0.7e6, floor: 0.6, shadow: 1024, blur: false, dust: 0.5, glitter: 0.45, far: 380, bloom: 5, grain: 0.5, wind: 0.5, shLv: 1, patch: 1, tsh: 1, tmip: 2 },
+    { name: "High", maxDpr: 2, maxPx: 3.4e6, floor: 0.75, shadow: 2048, blur: true, dust: 1, glitter: 1, far: 460, bloom: 6, grain: 1, wind: 1, shLv: 2, patch: 0, tsh: 0, tmip: 1 },
+    { name: "Balanced", maxDpr: 1.25, maxPx: 1.2e6, floor: 0.75, shadow: 1536, blur: true, dust: 0.75, glitter: 0.7, far: 460, bloom: 6, grain: 0.75, wind: 1, shLv: 2, patch: 1, tsh: 0, tmip: 2 },
+    { name: "Performance", maxDpr: 1, maxPx: 0.7e6, floor: 0.6, shadow: 1024, blur: false, dust: 0.5, glitter: 0.45, far: 380, bloom: 5, grain: 0.5, wind: 0.5, shLv: 1, patch: 1, tsh: 1, tmip: 2 },
   ];
   // (Variants 'qtier', 2026-11-19: a level used to change only pixels, and on a phone most of a frame does not scale with pixels: the
   // terrain's vertices, the shadow pass, the particles. b gives each level a say over those too: grain how many of the spray's grains are
   // thrown (the rest a little brighter, so the sheet reads as before), wind the blown snow's wisps, shLv how many terrain levels go into
   // the shadow map (level 1 still covers the 62 m the map reaches), patch 1 the half-density under-foot mesh whatever the height, tsh 1 the
   // terrain shader's optional middle-distance relief and forest-floor streaks left out, tmip 2 the ski tracks' blurred levels made every
-  // other frame (17_tracks.js). And 流畅 is not drawn so small any more (floor).
+  // other frame (17_tracks.js). And Performance is not drawn so small any more (floor).
   // a keeps the levels as they were)
   const OLD = { grain: 1, wind: 1, shLv: 2, patch: 0, tsh: 0, tmip: 1 };
   // Light load, the governor's first move inside a level: fewer of the small things that fly about (grains, glitter, air snow, wisps).
   // Q.lite 0..2; Q.k(name) is the level's number for name times the light-load share
   const LITE = [1, 0.8, 0.62];
   const KP = 'cs.q.pick', KA = /*native{*/self.COLD_SMOKE?.autoQualityKey || /*}native*/'cs.q.auto';
-  if (typeof Variants !== 'undefined') Variants.def('qtier', '画质档管到的', [['a', '只管像素'], ['b', '也管网格和粒子']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('qtier', "Quality preset scope", [['a', "Resolution only"], ['b', "Include meshes and particles"]], 'b');
   const Q = { LEVELS, pick: 'auto', tier: 0, guess: 0, gpu: '', why: '', L: LEVELS[0], subs: [], downs: 0, ups: 0, lite: 0 };
   const newer = () => typeof Variants === 'undefined' || Variants.val.qtier !== 'a';
   Q.k = name => (newer() ? LEVELS[Q.tier][name] : name in OLD ? OLD[name] : LEVELS[Q.tier][name]) * (newer() && name in LITEK ? LITE[Q.lite] : 1);
@@ -37,7 +37,7 @@ const Quality = (() => {
   const put = k => v => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } if (Q.keep) Q.keep(k, v == null ? '' : v); };
   const handheld = () => !!(window.matchMedia && matchMedia('(pointer: coarse) and (hover: none)').matches);
 
-  // the GPU's own name (the page can usually read it), sorted into a first guess. Only phones are guessed down: a computer starts at 高
+  // the GPU's own name (the page can usually read it), sorted into a first guess. Only phones are guessed down: a computer starts at High
   function gpuName() {
     /*native{*/if (self.COLD_SMOKE?.renderer) return self.COLD_SMOKE.renderer;
     /*}native*/try {
@@ -94,7 +94,7 @@ const Quality = (() => {
     put(KA)(String(Q.tier));
     return true;
   };
-  // 设置: 自动 → 高 → 均衡 → 流畅 → 自动
+  // Settings: Auto → High → Balanced → Performance → Auto
   Q.select = function (next) {
     if (!['auto', 0, 1, 2].includes(next) || Q.pick === next) return Q.pick;
     Q.pick = next; put(KP)(next === 'auto' ? null : String(next));
@@ -106,7 +106,7 @@ const Quality = (() => {
     const order = ['auto', 0, 1, 2];
     return Q.select(order[(order.indexOf(Q.pick) + 1) % order.length]);
   };
-  Q.label = () => (Q.pick === 'auto' ? '画质 自动' : '画质 ' + LEVELS[Q.pick].name);
+  Q.label = () => (Q.pick === 'auto' ? "Quality: auto" : "Quality " + LEVELS[Q.pick].name);
   Q.on = fn => { Q.subs.push(fn); };
   return Q;
 })();

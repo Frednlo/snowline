@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- 新求解器 (developer switch 'solver', design: 动作清单合同和求解器设计稿, 2026-11-17)
+// ---------------------------------------------------------------- New solver (developer switch 'solver', design: 2026-11-17)
 // The body's motion is to be the RESULT of the physics, the snow and the body's own limits, solved in one fixed order, instead of poses written by
 // hand and patched afterwards. It replaces the old figure step by step behind this switch; the game's own dressed figure is what it moves.
 //   step 1 (this file, so far): the skis lie on the real snow. The figure used to know one point of the snow and one plane through it, so where the
@@ -6,7 +6,7 @@
 //   frames on snow, up to 37 cm). Here the snow is read under each ski along its length and the ski lies on it as a stiff bar (see lay).
 const Solver = (() => {
   const K = Skier, sat = x => Math.max(0, Math.min(1, x));
-  Variants.def('solver', '新求解器', [['a', '关'], ['b', '雪板贴真实雪面']], 'b');      // (default on, owner 2026-11-18: "有v8就merge v8")
+  Variants.def('solver', "New solver", [['a', "Off"], ['b', "Follow the snow surface"]], 'b');      // (default on, owner 2026-11-18: "Merge v8 when available")
   const ZS = [-0.75, -0.5625, -0.375, -0.1875, 0, 0.1875, 0.375, 0.5625, 0.75], EL = new Array(ZS.length), ER = new Array(ZS.length), EC = new Array(ZS.length), HALF = 0.6, DROP = 60, PUSH = 120, UPK = 40, PK = 20, GIVE = 0.004;
   // One ski, standing at (x0, z0) in the figure's frame, as what it is: a stiff bar that the snow can push up anywhere along its length but cannot pull
   // down. Each frame its two ends first fall as a thing falls that a leg pushes down (at most DROP), then the bar is lifted where the snow stands
@@ -18,7 +18,7 @@ const Solver = (() => {
   // 46 to 18 of 91 and the count of jolts stayed the same.)
   // q[k..k+3]: front end's height and speed, rear end's height and speed. Returns the height under the boot in q[k], q[k + 2] (as ends).
   function read(E, x0, z0, toW, ref, iy) { for (let i = 0; i < ZS.length; i++) { const q3 = toW([x0, 0, z0 + ZS[i]]); E[i] = (Course.height(q3[0], q3[2], 0.5) - q3[1] - ref) * iy; } }
-  // One state for each ski through the whole of a run: on the snow, over a lip, in the air and back (design note "起跳、空中、落地的一次过渡",
+  // One state for each ski through the whole of a run: on the snow, over a lip, in the air and back (design note,
   // 2026-11-18). What changes is only what the leg does with the ski while the snow is not pushing it:
   //   on the snow (on): the boot is pressed down (DROP), speed upward is absorbed (UPK), and the ski's pitch goes to the lie of the snow that is
   //     near under it (PK). Snow that has fallen away more than NEAR under a part of the ski is not counted: over a lip the shovel hangs in
@@ -76,7 +76,7 @@ const Solver = (() => {
   const STEP = 1 / 60, NMAX = 6, OUT = 12, APART = 0.08, NEAR = 0.05, SOFT = 0.12, RISE = 24, AHEADL = 0.3;
   K.ground = (cur, root, Y, toW, sec, dt) => {
     const brd = !!(K.boardOn && K.boardOn());
-    if (Variants.val.solver !== 'b' || typeof Course === 'undefined' || (brd && Variants.val.sbsol === 'a')) { sec.gs = null; return null; }      // (the board too, under 单板求解器 b: one bar under its length, 2026-11-22)
+    if (Variants.val.solver !== 'b' || typeof Course === 'undefined' || (brd && Variants.val.sbsol === 'a')) { sec.gs = null; return null; }      // (the board too, under Snowboard solver b: one bar under its length, 2026-11-22)
     const q = sec.gs || (sec.gs = new Array(32).fill(null)), on = cur.onSnow == null ? (cur.air || 0) < 0.5 : cur.onSnow > 0, out = [0, 0, 0, 0, 0];
     if (!(dt > 0)) { q[30] = q[31] = null; for (let k = 0; k < 8; k++) q[k] = null; for (let k = 18; k < 22; k++) q[k] = null; }
     // (the physics has the skis at root.pos, sunk into soft snow as far as it says: the snow is read relative to that, so the sinking stays)
@@ -100,7 +100,7 @@ const Solver = (() => {
     let near = 0; if (!on) { let top = -9; for (let i = 0; i < ZS.length; i++) top = Math.max(top, EC[i]); if (dt > 0 && q[12] != null && top > q[12] && top < 0) { const ttc = -top / ((top - q[12]) / dt); near = sat(1 - ttc / AHEADL); near *= near * (3 - 2 * near); } else if (top >= 0) near = 1; q[12] = top; } else q[12] = null;
     const hold = on ? sat((q[9] || 0) / 0.02) : 0;
     // The bars are stepped on a clock of their own, STEP seconds a step, not once a frame (owner 2026-11-18, screen recording of the title page:
-    // "为什么开始的时候板在抖动"). Each step lets a bar fall and the snow push it back, and where it comes to rest depends on the length of the
+    // ). Each step lets a bar fall and the snow push it back, and where it comes to rest depends on the length of the
     // step (measured standing still: tip pitch 0.013 rad at 60 frames a second, 0.005 at 120, the height 2 to 6 mm apart). A browser's frames are
     // never all the same length, so the skis of a figure standing still nodded from frame to frame, and on the move they shook by as much
     // (pitch acceleration p50 46 rad/s² on uneven frames, 1.3 on even ones). STEP is the 1/60 s all of this was tuned and measured at, so a

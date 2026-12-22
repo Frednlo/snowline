@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- 人物动作 b: the skier turns the way the human lab's real skiers do
+// ---------------------------------------------------------------- Skier motion b: the skier turns the way the human lab's real skiers do
 // The lab (code-only-game-kit research/human) solves whole-body ski turns from real skiing (video of skiers and race footage, measured joint by joint)
 // and exports them as postures by lean (08e_labmodata.js, made by its tools/export_game.js): for each turn, the way in (lean growing) and the way
 // out (lean shrinking), on a grid of the lean as a share of the deepest. Here the game's own lean picks the posture:
@@ -23,7 +23,7 @@ const LabMo = (() => {
   for (const c of CL) smoothTurn(D.clips[c], 1.6);
   if (D.clips.sbturn) { smoothTurn(D.clips.sbturn.toe, 1.6); smoothTurn(D.clips.sbturn.heel, 1.6); }
   const on = () => typeof Variants === 'undefined' || Variants.val.labmo === 'b';
-  if (typeof Variants !== 'undefined') Variants.def('labmo', '人物动作', [['a', '原来'], ['b', '实验室']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('labmo', "Skier motion", [['a', "Original"], ['b', "Lab"]], 'b');
   // the lab body's legs (hip to ankle 0.82 m) to the game skier's (0.86 m, in boots)
   const M = { LEG: 1.05 };
   const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -42,7 +42,7 @@ const LabMo = (() => {
   // The pose is the middle of the lab's way in and way out at that lean, plus u times half their difference. A right turn's start is a left turn's
   // end, so the same u carries straight on through the crossing and the two sides meet exactly at zero lean.
   // (2026-11-15: two earlier versions picked "going in" or "coming out" by the sign of the lean's change, then by a phase angle; both jumped
-  // between postures that are far apart at the same lean, and every jump snapped the legs: the owner's "卡蹦".)
+  // between postures that are far apart at the same lean, and every jump snapped the legs: the owner's.)
   const PH = () => ({ w: 0, cref: 0.21, dl: 0, u: 0, prev: null, ref: 0.6, sv: null, svv: 0, su: 0, suv: 0 });
   const st = PH(), sb = PH();
   function phase(S, p, dt, peak, wn) {
@@ -69,7 +69,7 @@ const LabMo = (() => {
   }
   // a turn table at share v, going in / coming out by u
   // (owner 2026-11-18, playing: a short turn left, one right, let go, and as the body came back upright the trunk twisted the other way and back,
-  // "像弹簧": measured, the chest 16 deg toward the turn going in, 11 deg the other way coming out, the shoulder line from 22 deg banked in to 10 deg
+  // measured, the chest 16 deg toward the turn going in, 11 deg the other way coming out, the shoulder line from 22 deg banked in to 10 deg
   // the other way within 0.4 s. That is the lab skier's way out of a turn, which already winds up for the next one, played whether a next one comes
   // or not. Under the new solver the trunk, head and arms take the posture half way between the way in and the way out at that lean, and only a
   // little of the difference (UK): they go over and come back by the same road, facing down the run, and the legs keep the whole rhythm under them)
@@ -87,7 +87,7 @@ const LabMo = (() => {
     else { S.w = wT; S.wv = 0; } return S.w;
   };
   const out = { w: 0, cref: 0.21, pel: [0, 0, 0], pb: null, t1: null, t2: null, hb: null, ua: [null, null], fa: [null, null] };
-  // (crT: the roll the trunk, head and arms take, when it is not the hips' own (新求解器, M.step))
+  // (crT: the roll the trunk, head and arms take, when it is not the hips' own (New solver, M.step))
   function fill(o, S, r, cr, axis, crT, crA) {
     const V = i => [r[i], r[i + 1], r[i + 2]], rot = c => { const cs = Math.cos(c), sn = Math.sin(c); return axis === 'z' ? q => [q[0] * cs + q[1] * sn, -q[0] * sn + q[1] * cs, q[2]] : q => [q[0], q[1] * cs + q[2] * sn, -q[1] * sn + q[2] * cs]; };
     const R = rot(cr), T = crT == null ? R : rot(crT), H = crT == null ? R : rot((cr + crT) / 2);
@@ -110,24 +110,24 @@ const LabMo = (() => {
       for (let i = 0; i < 39; i++) r[i] += cw[c] * y[i]; }
     // the rest of the lean: the whole figure rolled about the skis (the game's pelvis stands out by H sin(lean) + 0.07 sin(lean): about 1.07 lean)
     out.clip = cw; out.v = ph.v; out.u = ph.u;
-    // (新求解器: the hips go where the game's lean puts them this frame, but the posture is the one of the lean a tenth of a second ago (eased, above).
+    // (New solver: the hips go where the game's lean puts them this frame, but the posture is the one of the lean a tenth of a second ago (eased, above).
     // Rolled whole by the difference, the trunk was thrown over by however fast the lean was changing: 17 deg toward the new side at the moment the
     // lean crossed zero, 8 deg against the lean on the way back. The trunk is rolled by the eased lean the posture belongs to: it tips with the
     // lean and comes back with it)
-    // (and owner, the same day: "高手…归位的时候，躯干和重心尽量在一条直线上". The lab's posture holds the trunk upright over hips that are far inside
+    // (and owner, the same day:. The lab's posture holds the trunk upright over hips that are far inside
     // (measured here: 5 deg the other way at 30 deg of lean); TRUNK_IN of the lean is given back to the trunk, so it lies most of the way along the
     // line from the skis through the hips, and stands up with it)
     // (the arms do not tip over with the trunk: hung from a trunk that leans in, the inside hand and forearm came down onto the inside thigh
     // (Mac round 16: hand x thigh 0 -> 136 frames). They keep the lab's own line, hands level, as a skier carries them)
     const ARM_IN = 0.0;
-    // (owner 2026-11-18: "刻滑的过程中头眼睛需要面向哪里". A carving skier's eyes are on the exit of this turn and the start of the next, a second or so
+    // (owner 2026-11-18:. A carving skier's eyes are on the exit of this turn and the start of the next, a second or so
     // ahead, held level. The head reads the lean HEAD_FAR s ahead at its present rate (soft-capped at 0.8 rad): through the apex that is this turn, and
     // as the lean comes off it already points into the next one, instead of being held back to nothing until the edges change)
     const HEAD_FAR = 0.8, HEAD_CAP = 0.5;
     const TRUNK_LEAD_T = 0.07, TRUNK_UNLAG = 0, LEAD_RATE_MAX = 3.0, TRUNK_IN_DEEP = 0.14, LOOK_H = 0.5, LOOK_C = 0.35, LOOK_END = 0.6, HEAD_AHEAD = 0.16, CHEST_AHEAD = 0.03, PEL_SQ = 0.3, HEAD_ROLL_KEEP = 0.45;
     const TRUNK_IN = 0.27, TRUNK_IN_SLOW = -0.06, SLOW_V0 = 5, SLOW_V1 = 13, BAL = 0.18, lab = Math.atan2(r[0], r[1]);
     if (!quietU()) return fill(out, st, r, ph.lean * 1.07 - lab, 'z');
-    // (新求解器, owner 2026-11-18: "想左转，一定是身体跟肩膀先倾过来…头稍微往正回一点点". Measured (turnM): the shoulders tipped 6 frames AFTER the hips
+    // (New solver, owner 2026-11-18:. Measured (turnM): the shoulders tipped 6 frames AFTER the hips
     // (they took the eased lean), so at every edge change they still hung 20-28 deg over the old turn; at 47 deg of lean the shoulder line stood at
     // 47 deg too and the head at 30; the trunk was square to the skis all the way round (0-3 deg).
     //   lt        the lean the trunk's own share tips by. It is rebuilt from the eased lean and that follower's own rate (le + 2/wn * rate is the game's
@@ -140,7 +140,7 @@ const LabMo = (() => {
     //   kin       deep in a turn the trunk gives back less of the lean (TRUNK_IN_DEEP): the hips go in, the shoulders stay nearer level
     //   yaw       see the heading order below)
     const lr = LEAD_RATE_MAX * Math.tanh(ph.lev / LEAD_RATE_MAX), lt = ph.le + (2 / ph.wn + TRUNK_LEAD_T) * lr, kin = TRUNK_IN_SLOW + (TRUNK_IN - TRUNK_IN_SLOW) * sm(SLOW_V0, SLOW_V1, speed) - TRUNK_IN_DEEP * sm(0.45, 0.85, Math.abs(lt));
-    // (by speed, owner 2026-11-18 "要不要根据速度来区分拐弯的动作" + design doc: measured at each turn's deepest frame, the trunk (hips to shoulders) tipped
+    // (by speed, owner 2026-11-18 + design doc: measured at each turn's deepest frame, the trunk (hips to shoulders) tipped
     // 0.95 of the leg line (feet to hips) under 22 km/h and 0.61-0.75 above; a real skier's stands at 0-0.2 of it at slow speed (the legs steer, the
     // trunk stays upright) and 0.4-0.6 carving (Ski Racing / LeMaster; frame-by-frame measurements of carving video, 2026-11-18). So the share of the
     // lean given back to the trunk is TRUNK_IN_SLOW below SLOW_V0 m/s and TRUNK_IN from SLOW_V1 up, and TRUNK_IN_DEEP less deep in a turn. The lab's own turn posture already stands the trunk at about 0.4 of the leg line, so the shares are small and the slow one is negative: the trunk is stood back up)
@@ -182,7 +182,7 @@ const LabMo = (() => {
     // round 23, seen from above too): hips rotated in ahead of the shoulders, a learner's turn. It is squared back by PEL_SQ rad per rad of lean)
     const wOf = l => st.eff * 9.81 * Math.tan(Math.max(-1, Math.min(1, l))) / Math.max(speed, 6);
     const a = -capY(LOOK_C * kC * wOf(lt + CHEST_AHEAD * lr), 0.30), aH = HEAD_FAR ? -capY(LOOK_H * wOf(0.8 * Math.tanh((lt + HEAD_FAR * lr) / 0.8)), HEAD_CAP) : -capY(LOOK_H * kH * wOf(lt + HEAD_AHEAD * lr), 0.45), aP = capY(PEL_SQ * lt, 0.12),      // (squared by the lean the trunk reads, lt: on the eased lean the squaring came late and the hips changed sides before the chest, Mac round 24)
-      
+
        tb = B => ortho(rotY(B.X, a), rotY(B.Y, a)), t1b = B => ortho(rotY(B.X, (a + aP) / 2), rotY(B.Y, (a + aP) / 2));
     out.pb = ortho(rotY(out.pb.X, aP), rotY(out.pb.Y, aP));
     out.t1 = t1b(out.t1); out.t2 = tb(out.t2);

@@ -2,44 +2,44 @@
 const UI = (() => {
   const U = { state: 'load', segIdx: -1, hintT: 0, hintKind: null, acc: 0, shown: { spd: -1, drop: -1 }, tod: 'auto', lapse: 1, open: false };
   const $ = id => document.getElementById(id);
-  const T = s => I18N.t(s), EN = () => I18N.en();          // (the words shown: see 00a_i18n.js)
+  const T = s => I18N.t(s);          // (the words shown: see 00a_i18n.js)
   const SEG_EN = { bowl: 'OPEN BOWL', steeps: 'THE STEEPS', glade: 'GLADE', rollers: 'ROLLERS', gully: 'GULLY', kickers: 'KICKERS', powder: 'DEEP POWDER', ridge: 'RIDGE', moguls: 'MOGULS', corridor: 'FOREST LANE' };
   // the hours the day can be turned to, in the order the sun goes through them (keys of Sky.times)
-  const TIMES = [['day', '白天'], ['golden', '傍晚'], ['sunset', '日落'], ['dusk', '黄昏'], ['night', '夜晚'], ['dawn', '黎明']];
+  const TIMES = [['day', "Day"], ['golden', "Golden hour"], ['sunset', "Sunset"], ['dusk', "Dusk"], ['night', "Night"], ['dawn', "Dawn"]];
   const mq = q => !!(window.matchMedia && matchMedia(q).matches);
   // a thing held in the hands (finger, no mouse) or a thing on a desk (keys and a pointer)
   const handheld = () => mq('(pointer: coarse) and (hover: none)') || (!mq('(pointer: fine)') && 'ontouchstart' in window);
   let el = null, wake = null, fsT = -1e9;
 
-  // ---- 菜单方案 B (用户 2026-11-22 15:59 UTC「直接按推荐来做」: 排行榜要好找、菜单更简单). Web and 小红书 only: the iPhone / Vision Pro
+  // ---- B (player 2026-11-22 15:59 UTC). Web and Xiaohongshu mini app only: the iPhone / Vision Pro
   // apps lay out their own native controls over these nodes, so there (COLD_SMOKE.advancedMenuKey) nothing here moves. What changes:
-  //   the title: 自由滑 and 挑战 side by side, the same size (挑战 is put there by 92_rings.js), under them 排行榜 · 设置 (视角 and 操作 now
-  //     lives inside 设置); a card of today's board stands at the top right (92_rings.js)
-  //   the menu: 继续滑 · 挑战 (or 重来这条线) · 排行榜 · 拍照 · 回到山顶, then 设置 (· 分享) as small tiles (视角 is the first part of 设置).
-  //     操作说明 is reached from 设置, so a phone on its side never has to scroll the column
+  // the title: Free ski and Challenge side by side, the same size (Challenge is put there by 92_rings.js), under them Leaderboard · Settings (Views and Controls now
+  // lives inside Settings); a card of today's board stands at the top right (92_rings.js)
+  // the menu: Ski on · Challenge (or Replay this line) · Leaderboard · Photo · Back to the top, then Settings (· Share) as small tiles (Views is the first part of Settings).
+  // Controls is reached from Settings, so a phone on its side never has to scroll the column
   U.mb = false;
   function layoutB() {
     if (self.COLD_SMOKE && self.COLD_SMOKE.advancedMenuKey) return;
     U.mb = true; el.app.classList.add('mb');
     const nav = el.nav, q = s => nav.querySelector(s);
-    // the title's small row: 排行榜 (小红书: shown by 19b_rank.js) · 视角 · 设置
+    // the title's small row: Leaderboard (Xiaohongshu mini app: shown by 19b_rank.js) · Views · Settings
     const keysB = el.more.querySelector('[data-sec="keys"]'); if (keysB) keysB.remove();
     const mkMore = (sec, icon, zh, id) => { const b = document.createElement('button'); b.type = 'button'; if (sec) b.dataset.sec = sec; if (id) b.id = id; b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true">' + icon + '</svg><span></span>'; I18N.live(b.lastChild, zh); return b; };
-    const rankB = mkMore(null, '<path d="M6 3.5h8v4a4 4 0 0 1-8 0z"/><path d="M6 5H3.5v1.2A2.8 2.8 0 0 0 6.3 9M14 5h2.5v1.2A2.8 2.8 0 0 1 13.7 9M10 11.5v3M7 16.5h6"/>', '排行榜', 't-rank');
+    const rankB = mkMore(null, '<path d="M6 3.5h8v4a4 4 0 0 1-8 0z"/><path d="M6 5H3.5v1.2A2.8 2.8 0 0 0 6.3 9M14 5h2.5v1.2A2.8 2.8 0 0 1 13.7 9M10 11.5v3M7 16.5h6"/>', "Leaderboard", 't-rank');
     rankB.hidden = true; rankB.dataset.board = '1';
-    const optB = mkMore('opt', '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/>', '设置');
+    const optB = mkMore('opt', '<circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/>', "Settings");
     const v = el.more.querySelector('[data-sec="view"]');
     el.more.insertBefore(rankB, v || el.more.firstChild); if (v) v.after(optB); else el.more.appendChild(optB);
     el.tRank = rankB;
-    // (用户 2026-11-24 19:24 UTC「我从多人离开以后就看不到这个多人的入口了…刚开始跟滑开以后的设置是2套这个菜单」) the title and the menu
-    //   offer the same ways to play, in the same order: 自由滑 (继续滑) · 挑战 · 一起滑. 一起滑 (#mpgo on the title, #m-mp in the menu) is put
-    //   there by 99b_net.js where it runs (the web build): on the title it stands as the third big button beside 自由滑 and 挑战, and the row
-    //   goes three wide when it shows. In the menu #m-mp follows #m-chal, which already stands after 继续滑
+    // (player 2026-11-24 19:24 UTC) the title and the menu
+    // offer the same ways to play, in the same order: Free ski (Ski on) · Challenge · Ski together. Ski together (#mpgo on the title, #m-mp in the menu) is put
+    // there by 99b_net.js where it runs (the web build): on the title it stands as the third big button beside Free ski and Challenge, and the row
+    // goes three wide when it shows. In the menu #m-mp follows #m-chal, which already stands after Ski on
     const act = el.more.parentNode, mpOn = () => { const m = document.getElementById('mpgo'); act.classList.toggle('mp3', !!(m && !m.hidden && m.parentNode === act)); };
     const mpMove = () => { const m = document.getElementById('mpgo'); if (m && m.parentNode !== act) act.insertBefore(m, el.more); mpOn(); };
     mpMove();
     try { new MutationObserver(mpMove).observe(act, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); } catch (e) { }
-    // and in the menu, whoever comes in when: 一起滑 right after 挑战 (or after 继续滑 where there is no 挑战)
+    // and in the menu, whoever comes in when: Ski together right after Challenge (or after Ski on where there is no Challenge)
     const mpNav = () => { const m = q('#m-mp'); if (!m) return; const a = q('#m-chal') || q('#m-go'); if (a && a.nextElementSibling !== m) a.after(m); };
     mpNav();
     try { new MutationObserver(mpNav).observe(nav, { childList: true }); } catch (e) { }
@@ -47,25 +47,25 @@ const UI = (() => {
     const order = ['#m-back', '#m-k', '#m-go', '[data-sec="rank"]', '#m-photo', '#m-top'];
     for (const s of order) { const n = q(s); if (n) nav.appendChild(n); }
     const sep = document.createElement('i'); sep.className = 'msep'; nav.appendChild(sep);
-    const row = document.createElement('div'); row.className = 'mrow'; nav.appendChild(row);          // (视角 · 设置 · 分享: small tiles side by side)
+    const row = document.createElement('div'); row.className = 'mrow'; nav.appendChild(row);          // (Views · Settings · Share: small tiles side by side)
     for (const s of ['[data-sec="opt"]', '[data-sec="share"]']) { const n = q(s); if (n) { n.classList.add('mi'); n.classList.remove('sm'); row.appendChild(n); } }
     const keysNav = q('[data-sec="keys"]');
     if (keysNav) { keysNav.classList.add('mbsub'); nav.appendChild(keysNav); }
     for (const n of [...nav.querySelectorAll('.msep')]) if (n !== sep) n.remove();
     for (const s of ['[data-sec="sky"]', '[data-sec="seg"]', '[data-sec="ev"]', '[data-sec="mt"]', '[data-sec="vers"]']) { const n = q(s); if (n) nav.appendChild(n); }
     const opt = el.pane.querySelector('section[data-sec="opt"]');
-    // (用户 2026-11-22 21:13 UTC「设置里面就应该可以选视角」: 视角 is no button of its own on the title or in the menu, it is the first part
-    //   of 设置. The page's own nodes move, so whatever fills the tiles (#sw-view) still finds them; U.menu('view') opens 设置, the V key still just steps to the next view)
+    // (player 2026-11-22 21:13 UTC: Views is no button of its own on the title or in the menu, it is the first part
+    // of Settings. The page's own nodes move, so whatever fills the tiles (#sw-view) still finds them; U.menu('view') opens Settings, the V key still just steps to the next view)
     const vsec = el.pane.querySelector('section[data-sec="view"]');
     if (opt && vsec) { const g = document.createElement('div'); g.className = 'gap'; opt.insertBefore(g, opt.firstChild); while (vsec.lastChild) opt.insertBefore(vsec.lastChild, opt.firstChild); vsec.remove(); }
     if (opt) {
       const h = document.createElement('div'); h.className = 'gap'; opt.appendChild(h);
       const row = document.createElement('div'); row.className = 'chips mbgo';
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.gosec = 'keys'; I18N.live(b, '操作说明'); row.appendChild(b);
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.gosec = 'keys'; I18N.live(b, "Controls"); row.appendChild(b);
       opt.appendChild(row);
     }
-    // 滑具 (owner, 2026-11-26 "要加上单双板切换？…普通模式，可以有吗？"): skis or a snowboard, in 设置 for everyone, not only in the developer's
-    // 版本对比 (it is Variants 'ride'; chosen here it is kept like any other setting, on this device)
+    // Equipment (owner, 2026-11-26 ): skis or a snowboard, in Settings for everyone, not only in the developer's
+    // Versions (it is Variants 'ride'; chosen here it is kept like any other setting, on this device)
     const gear = $('sw-gear');
     if (gear && typeof Variants !== 'undefined') {
       const sync = () => { for (const b of gear.children) { b.classList.toggle('on', b.dataset.gear === (Variants.val.ride || 'a')); b.setAttribute('aria-pressed', b.classList.contains('on')); } };
@@ -77,7 +77,7 @@ const UI = (() => {
     const s = el.pane.querySelector('section[data-sec="keys"]');
     if (s) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mbback'; b.dataset.gosec = 'opt';
-      b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span></span>'; I18N.live(b.lastChild, '设置');
+      b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span></span>'; I18N.live(b.lastChild, "Settings");
       s.insertBefore(b, s.firstChild);
     }
   }
@@ -85,12 +85,12 @@ const UI = (() => {
   U.init = function () {
     el = { app: $('app'), veil: $('veil'), shade: $('shade'), load: $('load'), fill: $('load-fill'), stage: $('load-stage'), title: $('title'), go: $('go'), how: $('how'), hud: $('hud'),
       seg: $('seg'), segEn: $('seg-en'), segCn: $('seg-cn'), hint: $('hint'), hintT: $('hint-t'), spd: $('spd'), tach: $('tach'), drop: $('drop'), snd: $('snd'), fs: $('fs'),
-      bar: $('bar'), mn: $('mn'), menu: $('menu'), nav: $('menu').querySelector('nav'), pane: $('mpane'), mk: $('m-k'), mGo: $('m-go'), mTop: $('m-top'), mBack: $('m-back'), oSnd: $('o-snd'), oFs: $('o-fs'), oLang: $('o-lang'), oQ: $('o-q'),
+      bar: $('bar'), mn: $('mn'), menu: $('menu'), nav: $('menu').querySelector('nav'), pane: $('mpane'), mk: $('m-k'), mGo: $('m-go'), mTop: $('m-top'), mBack: $('m-back'), oSnd: $('o-snd'), oFs: $('o-fs'), oQ: $('o-q'),
       time: $('sw-time'), kinds: $('sw-seg'), ev: $('sw-ev'), view: $('sw-view'), seed: $('sw-seed'), more: $('more'), drop2: $('drop2'), vw: $('vw'),
       scenic: $('scenic'), controlsPause: $('controls-pause'), say: $('say'), sayK: $('say-k'), sayV: $('say-v'), cut: $('cut'), jump: $('jump'), tuck: $('tuck'), cross: $('cross'),
       pause: $('pause'), pauseS: $('pause-s'), pauseT: $('pause-t'), steer: $('steer'), steerV: $('steer-v'), chg: $('chg'),
       clk: $('clock'), clkT: $('clk-t'), clkS: $('clk-s'), clkG: $('clk-g') };
-    // developer mode (?dev, or a path ending in /dev; never in the 小红书 build). The time, the weather, the encounters and the versions
+    // developer mode (?dev, or a path ending in /dev; never in the Xiaohongshu mini app build). The time, the weather, the encounters and the versions
     // are only there. Taken out of the tree, not merely hidden, so a normal player cannot reach them.
     U.dev = !(self.COLD_SMOKE && self.COLD_SMOKE.noDev) && (typeof DEV !== 'undefined' && DEV);
     /*native{*/
@@ -110,7 +110,6 @@ const UI = (() => {
     if (!U.dev /*native{*/ && !U.setAdvancedMenu /*}native*/) el.app.querySelectorAll('.dev-only').forEach(n => n.remove());
     el.moreView = el.more.querySelector('[data-sec="view"]'); el.moreDaily = el.more.querySelector('[data-daily]'); el.daily = $('sw-daily'); el.mtDaily = el.menu.querySelector('section[data-sec="mt"] [data-daily]');
     layoutB();
-    I18N.capture(el.app); I18N.on(relang);
     U.layout();
     el.go.addEventListener('click', e => { e.stopPropagation(); U.go(); });
     // immersive mode, only where the browser can open a headset (Safari on Apple Vision Pro): 21_xr.js
@@ -127,12 +126,12 @@ const UI = (() => {
       if (U.gone) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); location.reload(); } return; }
       // the menu open: Esc puts it away (and the run goes on); Enter and space belong to the button that has the focus
       const mine = (e.code === 'Enter' || e.code === 'Space') && on('#menu button, #bar button, #more button');
-      // (Esc closes the top layer, whatever it is (一起滑's 找谁 / name box, a panel a module opened without a key of its own), as 返回 and the
-      //   phone's back do; only with no layer up does it open the menu. It used to open the menu over 找谁: 2026-11-24 check)
+      // (Esc closes the top layer, whatever it is (Ski together's / name box, a panel a module opened without a key of its own), as Back and the
+      // phone's back do; only with no layer up does it open the menu. It used to open the menu over: 2026-11-24 check)
       if (e.code === 'Escape' && U.layerTop() && U.layerTop() !== 'menu') { e.preventDefault(); U.back(); return; }
       if (U.open && e.code === 'Escape') { e.preventDefault(); U.menu(false); return; }
       if (mine) { muteKey(e.code); return; }
-      if (U.open && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); muteKey(e.code); el.mGo.click(); return; }          // (nothing in the menu has the focus: Enter, or space as the owner asked, is the top line, 继续滑 or 出发)
+      if (U.open && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); muteKey(e.code); el.mGo.click(); return; }          // (nothing in the menu has the focus: Enter, or space as the owner asked, is the top line, Ski on or Start)
       if ((e.code === 'Enter' || e.code === 'Space') && U.state === 'title' && !U.open) { e.preventDefault(); muteKey(e.code); U.go(); }
       else if (e.code === 'KeyT') toggleScenic();
       else if (e.code === 'KeyM') { U.sound(!Sound.on); if (U.open) paint(); }
@@ -151,7 +150,7 @@ const UI = (() => {
     /*web{*/ document.addEventListener('fullscreenchange', () => {
       const on = !!document.fullscreenElement, own = performance.now() - fsT < 1500; fsT = performance.now();
       el.fs.classList.toggle('full', on); el.fs.setAttribute('aria-pressed', on ? 'true' : 'false'); U.layout(); if (U.open) paint();
-      // thrown out of the whole screen (the system's Esc, a back gesture): the run waits. With a panel up (找谁, the name box…) that Esc was
+      // thrown out of the whole screen (the system's Esc, a back gesture): the run waits. With a panel up (, the name box…) that Esc was
       //   meant for the panel, which the browser kept for itself: the panel closes and no menu goes over it (2026-11-24 WebKit check)
       if (!on && !own) { const top = U.layerTop(); if (top && top !== 'menu') U.back(); else U.pause(); }
     }); /*}web*/
@@ -168,7 +167,7 @@ const UI = (() => {
     goldLine();
     // (Variants 'tmusic' b: the score plays under the title page, so the first touch anywhere there may start the sound, as browsers require)
     document.addEventListener('pointerdown', () => { try { if (U.state === 'title' && typeof Music !== 'undefined' && Music.titleOn() && !Sound.unlocked) Sound.unlock(); } catch (e) { } }, true);
-    if (typeof Rank !== 'undefined') try { Rank.init(); } catch (e) { console.warn(e); }          // (the boards, inside 小红书 only: 19b_rank.js)
+    if (typeof Rank !== 'undefined') try { Rank.init(); } catch (e) { console.warn(e); }          // (the boards, inside Xiaohongshu mini app only: 19b_rank.js)
     if (typeof XHS !== 'undefined') try { XHS.init(el); } catch (e) { console.warn(e); }            // (the host's buttons, settings, notes, follow: 19c_xhs.js)
   };
   // how the frame lies: wide or tall, turned or not; the stylesheet does the rest
@@ -180,12 +179,12 @@ const UI = (() => {
     el.app.style.width = V.forced ? V.w + 'px' : ''; el.app.style.height = V.forced ? V.h + 'px' : '';
     el.app.style.setProperty('--cw', V.w + 'px'); el.app.style.setProperty('--ch', V.h + 'px');
     // (inside a frame, as on claude.ai, the phone's tilt is refused: there the finger is the only way, so the title says only that)
-    let framed = !!(self.COLD_SMOKE && self.COLD_SMOKE.noTilt); try { framed = framed || window.self !== window.top; } catch (e) { framed = true; }      // (no tilt in a frame, nor in the 小红书 小工具 container)
+    let framed = !!(self.COLD_SMOKE && self.COLD_SMOKE.noTilt); try { framed = framed || window.self !== window.top; } catch (e) { framed = true; }      // (no tilt in a frame, nor in the Xiaohongshu mini app container)
     U.hh = hh; U.framed = framed; howText();
     if (typeof XHS !== 'undefined') XHS.layout();
     fitTitle(); requestAnimationFrame(fitTitle);
   };
-  // (用户 2026-11-19 19:29 UTC，iPhone 竖拿、小红书里: 标题页的按钮、说明挤在一起，最下一行被切掉) The title's column (name, buttons, the line on how
+  // (player 2026-11-19 19:29 UTC,iPhone,Xiaohongshu mini app: ) The title's column (name, buttons, the line on how
   // to ski) must stand between the top of the frame and the fine print at its foot. On a low frame (a phone on its side, most of all with
   // the host's buttons along one side) it is taller than that: then the name and the line under the buttons are drawn smaller, by one
   // factor, until it fits (the buttons keep their size). Measured in the frame's own px (offsets, which the quarter turn does not touch).
@@ -216,29 +215,29 @@ const UI = (() => {
   const faOn = () => typeof Variants !== 'undefined' && Variants.val.fa === 'b';
   function howText() {
     const hh = U.hh, framed = U.framed, fa = faOn(); el.app.classList.toggle('fa', fa);
-    /*native{*/if (self.COLD_SMOKE?.spatial) { el.how.textContent = T('选择沉浸模式，或按手柄 Y 进入 · A 出发 / 起跳 · RT 加速') + ' · ' + T('LB / RB 换视角 · X 拍照'); return; }
+    /*native{*/if (self.COLD_SMOKE?.spatial) { el.how.textContent = T("Choose Immersive or press Y · A: start / jump · RT: tuck") + ' · ' + T("LB / RB: change view · X: photo mode"); return; }
     /*}native*/if (!hh) {
-      el.how.textContent = T(fa ? '← → 转弯 · 转弯时按 ↓ 压刃拐急 · ↑ 搓雪减速 · 空格 跳 · Shift 加速' : '← → 或 A D 转弯 · 空格 跳 · ↓ 或 S 加速');
+      el.how.textContent = T(fa ? "← → to turn · ↓ in a turn to carve tighter · ↑ to skid and slow · Space to jump · Shift to tuck" : "← → or A D to turn · Space to jump · ↓ or S to tuck");
       return;
     }
-    // (where the phone can steer: the page's tilt outside a frame, or the 小工具's gyroscope once it reports, Input.onTiltOn)
+    // (where the phone can steer: the page's tilt outside a frame, or the 's gyroscope once it reports, Input.onTiltOn)
     const tilt = !framed || Input.tiltLive();
-    const steering = fa ? (tilt ? '左手左右推或倾斜手机转弯，转弯时往上推前压搓雪减速，往下推后压压刃拐急' : '左手左右推转弯，转弯时往上推前压搓雪减速，往下推后压压刃拐急') : !tilt ? '按住屏幕左右拖动转弯' : '倾斜手机或按住屏幕左右拖动转弯';
+    const steering = fa ? (tilt ? "Push the left thumb across, or tilt the phone, to turn; in a turn push up (Fore) to skid and slow, down (Aft) to carve tighter" : "Push the left thumb across to turn; in a turn push up (Fore) to skid and slow, down (Aft) to carve tighter") : !tilt ? "Hold and drag left or right to turn" : "Tilt the phone, or hold and drag, to turn";
     /*native{*/
     if (self.COLD_SMOKE?.nativeWindow) {
-      const gesture = fa ? '左右拖转弯，下拖压刃，上拖减速' : steering;
-      el.how.textContent = T(gesture) + '\n' + T('滑行时，用下方按钮起跳或加速');
+      const gesture = fa ? "Drag sideways to turn, down to carve, up to slow" : steering;
+      el.how.textContent = T(gesture) + '\n' + T("Use the lower buttons to jump or tuck");
       return;
     }
     /*}native*/
-    el.how.textContent = T(steering) + ' · ' + T('右下角 跳 / 加速');
+    el.how.textContent = T(steering) + ' · ' + T("Jump and Tuck at bottom right");
   }
   if (typeof Variants !== 'undefined') Variants.on(n => { if ((n === 'fa' || n === 'tilt') && el) howText(); });
   Input.onTiltOn = () => { if (el) howText(); };
   // the gold of the interface: a, the start button and the picked chip filled amber (as delivered); b, a hairline of gold round dark glass, the
   // way the rest of the interface wears it (the clock's rule, the view cards). The owner: the identity is the thin gold line, filled gold looked bad
-  if (typeof Variants !== 'undefined') Variants.def('gold', '金色按钮', [['a', '实心'], ['b', '细描边']], 'b');
-  if (typeof Variants !== 'undefined') Variants.def('tbtn', '标题按钮', [['a', '横排胶囊'], ['b', '竖排方块']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('gold', "Gold button", [['a', "Solid"], ['b', "Thin outline"]], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('tbtn', "Title buttons", [['a', "Horizontal pills"], ['b', "Stacked tiles"]], 'b');
   function goldLine() { if (el && typeof Variants !== 'undefined') { el.app.classList.toggle('line', Variants.val.gold !== 'a'); el.app.classList.toggle('vbtn', Variants.val.tbtn === 'b'); } }
   if (typeof Variants !== 'undefined') Variants.on(n => { if (n === 'gold' || n === 'tbtn') goldLine(); });
   U.stage = function (f, name) { if (!el) return; el.fill.style.transform = 'scaleX(' + f.toFixed(3) + ')'; if (name) el.stage.textContent = T(name); };
@@ -253,7 +252,7 @@ const UI = (() => {
   U.sound = function (on) { Sound.setOn(on); el.snd.classList.toggle('mute', !on); el.snd.setAttribute('aria-pressed', on ? 'true' : 'false'); if (U.open) paint(); };
   U.keepAwake = function () { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }, () => { }); } catch (e) { } };
   // the whole screen, where the browser allows it. On a phone that also lets us ask for the picture to be laid wide for real
-  // (/*web{*/ … /*}web*/ is left out of the 小红书 小工具 build: the container manages the screen and forbids asking for it, tools/build-xhs.js)
+  // (/*web{*/ … /*}web*/ is left out of the Xiaohongshu mini app build: the container manages the screen and forbids asking for it, tools/build-xhs.js)
   function fsAvail() { /*web{*/ return !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen; /*}web*/ return false; }
   U.fullscreen = function (on) {
     /*web{*/ try {
@@ -282,9 +281,9 @@ const UI = (() => {
   };
   function showHint(kind) {
     U.hintKind = kind; el.hint.className = kind + ' on';
-    el.hintT.textContent = T(kind === 'tilt' ? '像握方向盘一样倾斜手机' : kind === 'drag' ? '按住屏幕，左右拖动' : kind === 'pace' ? '连着转弯，把雪扬起来'
-      : kind === 'fa2' ? '左手往上推「前压」：转弯时搓雪减速 · 往下推「后压」：压刃拐急'
-      : kind === 'moves' ? (U.hh ? '按住「跳」蓄力，松开起跳' : faOn() ? '转弯时按住 ↓ 压刃拐急 · ↑ 搓雪减速 · 空格 跳' : '空格 跳（按住蓄力） · ↓ 加速') : '← →  或  A D  转弯');
+    el.hintT.textContent = T(kind === 'tilt' ? "Tilt the phone like a steering wheel" : kind === 'drag' ? "Hold and drag left or right" : kind === 'pace' ? "Link your turns, throw up the snow"
+      : kind === 'fa2' ? "Left thumb up, Fore: skid and slow in a turn · down, Aft: carve tighter"
+      : kind === 'moves' ? (U.hh ? "Hold Jump to load up, let go to fly" : faOn() ? "Hold ↓ in a turn to carve tighter · ↑ to skid and slow · Space to jump" : "Space to jump (hold to load up) · ↓ to tuck") : "← →  or  A D  to turn");
   }
   // A stop belongs to the current free run. Keep the menu, photo and challenge states independent.
   let stopOnLanding = false, scenicLabel = null;
@@ -294,7 +293,7 @@ const UI = (() => {
   }
   function scenicButton() {
     const on = Game.mode === 'scenic', available = canStop();
-    const label = on ? '继续滑' : !available ? '' : stopOnLanding ? '落地后停下' : '驻足观景';
+    const label = on ? "Ski on" : !available ? '' : stopOnLanding ? "Stop on landing" : "Take in the view";
     if (label === scenicLabel) return;
     scenicLabel = label;
     el.app.classList.toggle('scenic', on);
@@ -313,7 +312,7 @@ const UI = (() => {
       stopOnLanding = false;
       letGo(); Input.drag = null; Input.keys = {}; Input.zeroPending = true;
       Game.setScenic(on);
-      if (on) say('驻足观景', '拖动画面环顾四周');
+      if (on) say("Take in the view", "Drag to look around");
       else { Game.releaseLook(); el.say.classList.remove('on'); sayT = 0; }
     }
     scenicButton();
@@ -360,7 +359,7 @@ const UI = (() => {
     const bar = typeof Game.flow === 'number' ? sat(Game.flow) : Math.min(1, kmh / 130);
     if (kmh !== U.shown.spd) { U.shown.spd = kmh; el.spd.textContent = kmh; }
     if (bar !== U.shown.bar) { U.shown.bar = bar; el.tach.style.transform = 'scaleX(' + bar.toFixed(3) + ')'; }
-    if (drop !== U.shown.drop) { U.shown.drop = drop; el.drop.textContent = drop.toLocaleString('en-US'); el.drop2.textContent = '· ' + T('落差') + ' ' + drop.toLocaleString('en-US') + ' M'; }
+    if (drop !== U.shown.drop) { U.shown.drop = drop; el.drop.textContent = drop.toLocaleString('en-US'); el.drop2.textContent = '· ' + T("DROP") + ' ' + drop.toLocaleString('en-US') + ' M'; }
   };
   // the corner clock. The digits change on the minute (one real second); the weather word can change between minutes, when the picture does.
   const CLK_ICON = {
@@ -370,17 +369,17 @@ const UI = (() => {
     storm: '<path d="M9 1.6 4.2 8.8H8l-1 5.6 5.2-7.8H8.6z"/>',
     aurora: '<path d="M3.2 13.2c1.4-4.2 2.2-6.4 2.4-8.2M8 13.4c.7-5.2 1.3-7.6 1.5-9.4M12.6 13c.9-3.6 1.5-5.4 1.7-7.6"/>',
   };
-  const WX_NAME = { clear: '晴', light: '小雪', heavy: '大雪', storm: '雷暴', aurora: '极光' };
+  const WX_NAME = { clear: "Clear", light: "Light snow", heavy: "Heavy snow", storm: "Thunderstorm", aurora: "Aurora" };
   function periodOf(min) {
     const m = ((min % 1440) + 1440) % 1440;
-    if (m < 270) return '夜晚';          // 00:00–04:29
-    if (m < 420) return '黎明';          // 04:30–06:59, sunrise at 06:00
-    if (m < 690) return '上午';          // 07:00–11:29, the run opens at 10:20
-    if (m < 810) return '中午';          // 11:30–13:29
-    if (m < 960) return '下午';          // 13:30–15:59
-    if (m < 1020) return '傍晚';         // 16:00–16:59, the golden hour
-    if (m < 1230) return '黄昏';         // 17:00–20:29, sunset at 18:30
-    return '夜晚';
+    if (m < 270) return "Night";          // 00:00–04:29
+    if (m < 420) return "Dawn";          // 04:30–06:59, sunrise at 06:00
+    if (m < 690) return "Morning";          // 07:00–11:29, the run opens at 10:20
+    if (m < 810) return "Midday";          // 11:30–13:29
+    if (m < 960) return "Afternoon";          // 13:30–15:59
+    if (m < 1020) return "Golden hour";         // 16:00–16:59, the golden hour
+    if (m < 1230) return "Dusk";         // 17:00–20:29, sunset at 18:30
+    return "Night";
   }
   let clkSig = '';
   function clockFrame() {
@@ -389,13 +388,13 @@ const UI = (() => {
     const W = wxMod(); let wid = 'light';
     try { wid = W && W.shown ? W.shown() : (W && W.level) || 'light'; } catch (e) { }
     const aurora = Starlight.reveal() >= 0.18 && wid !== 'heavy' && wid !== 'storm';
-    const per = Starlight.preset() ? '粉金星云' : aurora ? '粉金极光' : periodOf(min);
-    const sig = min + '|' + wid + '|' + per + '|' + (EN() ? 'e' : 'z');
+    const per = Starlight.preset() ? "Rose Nebula" : aurora ? "Rose-Gold Aurora" : periodOf(min);
+    const sig = min + '|' + wid + '|' + per + '|' + (('e'));
     if (sig === clkSig) { if (U.open) paintTune(); return; }
     clkSig = sig;
     const hh = Math.floor(min / 60), mm = min % 60;
     el.clkT.textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
-    el.clkS.textContent = T(WX_NAME[wid] || '小雪') + ' · ' + T(per);
+    el.clkS.textContent = T(WX_NAME[wid] || "Light snow") + ' · ' + T(per);
     if (el.clkG) el.clkG.innerHTML = CLK_ICON[wid] || CLK_ICON.light;
     if (U.open) paintTune();
   }
@@ -407,7 +406,7 @@ const UI = (() => {
   // gathered on its clock in App.onTick (so the slow motion of a jump and the tests' fast-forward count them right); when they show, and for how
   // long, is the interface's, on real time. Only skiing counts: a change of place (a switch, another mountain) carries nothing across it, so a
   // switch never makes a result, and a stretch counts only if it was skied from its top (the gate, or where a switch sets the skier down).
-  // The bests of each kind last as long as the page (another mountain, the gate again: kept); the run so far starts again at 出发, and again
+  // The bests of each kind last as long as the page (another mountain, the gate again: kept); the run so far starts again at Start, and again
   // on another mountain, which keeps its own bests.
   const SP = U.sp = { cur: null, p: [0, 0, 0], seed: 0, air: false, to: null, best: {}, run: null, res: null, segT: -1, day: null, dayQ: null, days: 1, clock: null, nat: 0 };
   const JUMP_T = 0.75;          // s off the snow before a flight is a jump, not a hop off a bump (the slow motion of a jump takes hold from 0.6 s, whole at 1)
@@ -419,7 +418,7 @@ const UI = (() => {
     SP.run = freshRun(); App.onTick.push(spTick); App.onTick.push(dbTick);
     document.addEventListener('visibilitychange', () => { if (document.hidden) dbSave(true); });
   }
-  // 出发: a new run (the bests of each kind stay)
+  // Start: a new run (the bests of each kind stay)
   function newRun() {
     Object.assign(SP, { run: freshRun(), cur: null, res: null, segT: -1, day: null, dayQ: null, days: 1, clock: null });
     el.day.classList.remove('on', 'held'); el.seg.classList.remove('res'); el.app.classList.remove('res', 'daycard', 'dayright');
@@ -435,7 +434,7 @@ const UI = (() => {
     const S = Game.s, p = S.p, run = Game.mode === 'run' || Game.mode === 'scenic';
     // sunset and sunrise, as the day reaches them by itself. A clock turned or held by a switch is not the day going by: a mark counts only
     // once the clock has run on its own for a second before it (so neither a switch nor letting the clock go again on the mark brings a card)
-      { const ck = Sky.clock, C = Sky.cycle || 1440, own = run && Sky.rate > 0 && Sky.rate <= 1 && U.tod === 'auto' && !ease;          // (延时 brings no card: a day sped up passes its marks every few seconds)
+      { const ck = Sky.clock, C = Sky.cycle || 1440, own = run && Sky.rate > 0 && Sky.rate <= 1 && U.tod === 'auto' && !ease;          // (Time-lapse brings no card: a day sped up passes its marks every few seconds)
       if (!own || SP.clock == null || ck < SP.clock || ck - SP.clock > 2) SP.nat = ck;
       else for (const rise of [false, true]) {
         const m0 = rise ? Sky.times.sunrise : Sky.times.sunset, m = m0 + C * Math.floor((ck - m0) / C);
@@ -469,7 +468,7 @@ const UI = (() => {
     const b = SP.best[c.type] || (SP.best[c.type] = { v: 0, air: 0 }), kv = Math.round(c.v * 3.6), ka = Math.round(c.air);
     SP.res = { type: c.type, t: c.t, kv, ka, upV: b.v > 0 && kv > Math.round(b.v * 3.6), upA: ka > 0 && b.air > 0 && ka > Math.round(b.air) };
     if (c.v > b.v) b.v = c.v; if (c.air > b.air) b.air = c.air;
-    // 今日之山's race: the first three stretches of today's mountain skied in one go from the gate (each from its top, none skipped, no
+    // Today's mountain's race: the first three stretches of today's mountain skied in one go from the gate (each from its top, none skipped, no
     // switch between). Its figure is the average speed over them (the same length for everyone today, so faster = shorter time; the
     // boards keep the highest). SP.d3 holds the best of today for the boards to send.
     if (!isDaily()) { SP.chain = null; return; }
@@ -502,28 +501,28 @@ const UI = (() => {
     if (SP.dayQ && !SP.day) { SP.dayQ.w += dt; if (SP.segT <= -1 || SP.dayQ.w > 8) { dayShow(SP.dayQ); SP.dayQ = null; } }
     if (SP.day) dayFrame(dt);
   }
-  // 陡坡 · 28.4 s · 132 km/h ▲ · 飞行 38 m
+  // The Steeps · 28.4 s · 132 km/h ▲ · Air 38 m
   // the card of a run: its number and its name (in English the name is the big line, and the number stands alone over it)
-  function segCard(sg) { const n = (sg.idx + 1 < 10 ? '0' : '') + (sg.idx + 1); el.segCn.textContent = T(SEG_NAMES[sg.type] || ''); el.segEn.textContent = EN() ? n : n + ' · ' + (SEG_EN[sg.type] || ''); }
+  function segCard(sg) { const n = (sg.idx + 1 < 10 ? '0' : '') + (sg.idx + 1); el.segCn.textContent = T(SEG_NAMES[sg.type] || ''); el.segEn.textContent = (n); }
   function splitLine(r) {
     const line = document.createElement('span'), add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; line.appendChild(e); return e; };
     const fig = (lab, v, u) => { add('i', 'd', '·'); if (lab) add('em', 'k', lab); line.appendChild(document.createTextNode(v)); if (u) add('u', null, u); };
     add('em', 'k', T(SEG_NAMES[r.type] || ''));
     if (r.t < 60) fig('', r.t.toFixed(1), 's'); else fig('', Math.floor(r.t / 60) + ':' + (r.t % 60).toFixed(1).padStart(4, '0'), '');
     fig('', String(r.kv), 'km/h'); if (r.upV) add('i', 'up');
-    if (r.ka > 0) { fig(T('飞行 '), String(r.ka), 'm'); if (r.upA) add('i', 'up'); }
+    if (r.ka > 0) { fig(T("AIR "), String(r.ka), 'm'); if (r.upA) add('i', 'up'); }
     el.split.textContent = ''; el.split.appendChild(line);
-    if (r.d3) { const l2 = document.createElement('span'); l2.className = 'd3'; const k = document.createElement('em'); k.className = 'k'; k.textContent = T('今日之山 · 前三段'); l2.appendChild(k);
+    if (r.d3) { const l2 = document.createElement('span'); l2.className = 'd3'; const k = document.createElement('em'); k.className = 'k'; k.textContent = T("TODAY'S MOUNTAIN · FIRST THREE"); l2.appendChild(k);
       l2.appendChild(document.createTextNode(' ' + clock(r.d3.t) + ' · ' + r.d3.kv.toFixed(1) + ' km/h')); if (r.d3.up) { const u = document.createElement('i'); u.className = 'up'; l2.appendChild(u); }
       el.split.appendChild(document.createElement('br')); el.split.appendChild(l2); }
   }
   const clock = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
-  // DAY 1 · SUNSET / 日落 / the run so far: 落差, 距离, 极速, and the longest flight if there was one
+  // DAY 1 · SUNSET / Sunset / the run so far: DROP: Top speed, and the longest flight if there was one
   function dayShow(q) {
-    const R = SP.run, F = [[Math.max(0, R.drop), 0, '落差 M'], R.dist < 1000 ? [Math.max(0, R.dist), 0, '距离 M'] : [R.dist / 1000, 1, '距离 KM'], [R.v * 3.6, 0, '极速 KM/H']];
-    if (R.air > 0) F.push([R.air, 0, '飞行 M']);
-    el.dayK.textContent = (isDaily() ? (EN() ? 'TODAY\'S MOUNTAIN · ' : '今日之山 · ') : '') + 'DAY ' + q.day + (EN() ? '' : ' · ' + (q.rise ? 'SUNRISE' : 'SUNSET'));
-    if (isDaily()) dbSave(true); el.dayT.textContent = T(q.rise ? '日出' : '日落');
+    const R = SP.run, F = [[Math.max(0, R.drop), 0, "DROP M"], R.dist < 1000 ? [Math.max(0, R.dist), 0, "DISTANCE M"] : [R.dist / 1000, 1, "DISTANCE KM"], [R.v * 3.6, 0, "TOP KM/H"]];
+    if (R.air > 0) F.push([R.air, 0, "AIR M"]);
+    el.dayK.textContent = (isDaily() ? (('TODAY\'S MOUNTAIN · ')) : '') + 'DAY ' + q.day + ((''));
+    if (isDaily()) dbSave(true); el.dayT.textContent = T(q.rise ? "Sunrise" : "Sunset");
     el.dayF.textContent = ''; const d = SP.day = { t: 0, f: [] };
     for (const [v, dp, lab] of F) { const w = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = fmt(v, dp); s.textContent = T(lab); w.appendChild(b); w.appendChild(s); el.dayF.appendChild(w); d.f.push({ el: b, v, dp, k: -1 }); }
     // (each figure keeps the width of its whole value while it runs up to it, so nothing beside it moves)
@@ -546,7 +545,7 @@ const UI = (() => {
   // Views and weather can be selected from the menu. Developer mode adds the hour, each kind of
   // run, the animals and the airliner, a seed and today's mountain, and the versions. In a run the menu is the pause: the world holds
   // still where it is (Game.mode 'hold': nothing steps, but the picture is still drawn, so whatever is picked shows at once behind the shade).
-  // On the title page the same menu opens from the buttons beside 出发. While skiing, V steps the view; N R T X G P and ` only in developer mode.
+  // On the title page the same menu opens from the buttons beside Start. While skiing, V steps the view; N R T X G P and ` only in developer mode.
   // Everything the other modules own is reached through what they already expose, and read defensively: a part that is missing has no control.
   let ease = null, cut = null, back = null, pausedAt = 0, sayT = 0, swAcc = 0, faunaI = 0, evSig = null, hold = null, sec = 'view';
   const held = [], gy = { id: null, y: 0, on: false, over: false, neg: false };
@@ -581,17 +580,17 @@ const UI = (() => {
   const iconBtn = (key, val, icon, label) => { const b = mkBtn('', key, val); b.innerHTML = '<svg viewBox="0 0 30 22" aria-hidden="true">' + icon + '</svg>'; const t = document.createElement('span'); t.textContent = label; b.appendChild(t); return b; };
   function initSwitch() {
     if (el.time) {
-      el.time.appendChild(iconBtn('time', 'auto', TIME_ICON.auto, T('自动')));
+      el.time.appendChild(iconBtn('time', 'auto', TIME_ICON.auto, T("Auto")));
       for (const [id, name] of TIMES) el.time.appendChild(iconBtn('time', id, TIME_ICON[id] || TIME_ICON.day, T(name)));
     }
     for (const k of Object.keys(SEG_TYPES)) el.kinds.appendChild(mkBtn(T(SEG_NAMES[k] || k), 'seg', k));
-    el.lapse = $('sw-lapse'); if (el.lapse) for (const x of LAPSES) el.lapse.appendChild(mkBtn(x === 1 ? T('正常') : x + '×', 'lapse', String(x)));
+    el.lapse = $('sw-lapse'); if (el.lapse) for (const x of LAPSES) el.lapse.appendChild(mkBtn(x === 1 ? T("Normal") : x + '×', 'lapse', String(x)));
     el.mn.addEventListener('click', e => { e.stopPropagation(); U.menu(); if (e.detail) el.mn.blur(); });
     el.more.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.board) { if (self.__rings && __rings.pickOpen) __rings.pickOpen(true); if (e.detail) b.blur(); return; } if (b.dataset.daily) { U.daily(); if (e.detail) b.blur(); } else U.menu(b.dataset.sec); });
     // the column on the left: a part to open, or one of the ways out
     el.menu.addEventListener('click', e => {
       e.stopPropagation(); const b = e.target.closest('button'); if (!b) { if (e.target === el.menu || e.target.classList.contains('scrim')) U.menu(false); return; } const d = b.dataset;
-      if (b === el.mBack) { U.menu(false); return; }          // (返回: the layer under it comes back, nothing starts)
+      if (b === el.mBack) { U.menu(false); return; }          // (Back: the layer under it comes back, nothing starts)
       if (b === el.mGo) { if (U.state === 'title') U.go(); else { U.menu(false); if (Game.mode === 'scenic') toggleScenic(); } return; }
       if (b === el.mTop) { U.toTop(); return; }
       if (b.id === 'm-photo') { if (typeof Photo !== 'undefined') Photo.enter(); if (e.detail) b.blur(); return; }
@@ -599,7 +598,7 @@ const UI = (() => {
       if (d.sec && (b.parentNode === el.nav || (U.mb && el.nav.contains(b)))) { show(d.sec); return; }
       if (d.time) U.setTime(d.time); else if (d.seg) U.gotoKind(d.seg); else if (d.view) U.setView(d.view); else if (d.new) U.newMountain(); else if (d.daily) U.daily();
       else if ('animal' in d) { U.animal(d.animal); U.menu(false); } else if (d.plane) { U.plane(); U.menu(false); }
-      else if (b === el.oSnd) U.sound(!Sound.on); else if (b === el.oFs) U.fullscreen(); else if (b === el.oLang) I18N.set(EN() ? 'zh' : 'en'); else if (b === el.oQ) { Quality.cycle(); paint(); }
+      else if (b === el.oSnd) U.sound(!Sound.on); else if (b === el.oFs) U.fullscreen(); else if (b === el.oQ) { Quality.cycle(); paint(); }
       else if (d.vn) { const V = varMod(); if (V) try { if (d.vn === 'starlight') Starlight.select(d.vid); else V.set(d.vn, d.vid); } catch (err) { console.warn(err); } paint(); }
       else if (d.vreset) { const V = varMod(); if (V && V.reset) try { V.reset(); } catch (err) { console.warn(err); } paint(); }
       else if (d.wx) U.setWeather(d.wx); else if (d.lapse) U.setLapse(+d.lapse);
@@ -638,7 +637,7 @@ const UI = (() => {
   function show(s) {
     if (!U.dev && (s === 'ev' || s === 'vers' || s === 'seg' || s === 'mt')) s = 'view';
     if (!el.pane.querySelector('section[data-sec="' + s + '"]')) s = 'view';
-    if (U.mb && s === 'view') s = 'opt';          // (菜单方案 B: 视角 lives inside 设置)
+    if (U.mb && s === 'view') s = 'opt';          // ( B: Views lives inside Settings)
     sec = s;
     for (const b of el.nav.querySelectorAll('button[data-sec]')) b.classList.toggle('on', b.dataset.sec === s || (U.mb && b.dataset.sec === 'opt' && s === 'keys'));
     for (const x of el.pane.children) x.classList.toggle('on', x.dataset.sec === s);
@@ -646,9 +645,9 @@ const UI = (() => {
     if (s === 'rank' && typeof Rank !== 'undefined') Rank.show();
     if (s === 'share' && typeof XHS !== 'undefined') XHS.show();
   }
-  // layers (用户 2026-11-19 21:19 UTC：「菜单要有层级 modal 然后可以轻松退回去」). Every panel that opens over the page (菜单, 挑战, 路线卡) is
-  // one layer: the page under it is dimmed and takes no tap, and 返回, a tap on the dimmed picture, Esc, or the phone's own back (Android's
-  // key, the iPhone's edge swipe: one history step per layer, outside 小红书 whose host owns its back) close the top layer only, never
+  // layers (player 2026-11-19 21:19 UTC:). Every panel that opens over the page (Menu, Challenge, Route card) is
+  // one layer: the page under it is dimmed and takes no tap, and Back, a tap on the dimmed picture, Esc, or the phone's own back (Android's
+  // key, the iPhone's edge swipe: one history step per layer, outside Xiaohongshu mini app whose host owns its back) close the top layer only, never
   // start a run. U.layer(name, true, close) when a panel opens, U.layer(name, false) when it closes, however it was closed
   const LY = []; let lyH = 0, lySkip = 0, lyPop = false;
   const lyHist = () => { try { return typeof history !== 'undefined' && history.pushState && !(typeof XHS !== 'undefined' && XHS.on); } catch (e) { return false; } };
@@ -677,18 +676,18 @@ const UI = (() => {
     if (on && U.state === 'run') holdOn();
     U.open = on; if (on) { if (!el.pane.querySelector('section.on')) show(sec); paint(); el.say.classList.remove('on'); sayT = 0; }
     const run = U.state === 'run';
-    el.mk.textContent = T(run ? 'PAUSED · 暂停' : 'MENU · 菜单'); if (el.mBack) el.mBack.lastChild.textContent = T('返回'); el.mGo.textContent = T(run ? '继续滑' : '自由滑'); el.mTop.hidden = !run;
+    el.mk.textContent = T(run ? "PAUSED" : "MENU"); if (el.mBack) el.mBack.lastChild.textContent = T("Back"); el.mGo.textContent = T(run ? "Ski on" : "Free ski"); el.mTop.hidden = !run;
     el.menu.classList.toggle('on', on); el.menu.setAttribute('aria-hidden', on ? 'false' : 'true'); el.mn.setAttribute('aria-expanded', on ? 'true' : 'false');
     el.app.classList.toggle('menuopen', on);          // (the thumbs' buttons step aside under it)
     U.layer('menu', on, () => U.menu(false));
-    if (U.state === 'title' && !U.mb) el.title.classList.toggle('on', !on);          // (the title's own words make way for it, and come back; 菜单方案 B clips them instead (template.html), so on its way back the title is there at once, its entrance not played again)
+    if (U.state === 'title' && !U.mb) el.title.classList.toggle('on', !on);          // (the title's own words make way for it, and come back; B clips them instead (template.html), so on its way back the title is there at once, its entrance not played again)
     try { if (!on && el.menu.contains(document.activeElement)) document.activeElement.blur(); } catch (e) { }
     if (!on && hold) holdOff();
   };
   // (the old name of the open/close, kept for anything that still calls it)
   U.openSwitch = function (on) { if (on === false || (on == null && U.open)) U.menu(false); else U.menu(true); };
   // what a key changed, said once (the open menu shows it itself)
-  function say(k, v) { if (!el || U.open) return; el.sayK.textContent = EN() ? I18N.EN['say:' + k] || T(k) : k; el.sayV.textContent = T(v || ''); el.say.classList.add('on'); sayT = 2.4; }
+  function say(k, v) { if (!el || U.open) return; el.sayK.textContent = (I18N.notices[k] || T(k)); el.sayV.textContent = T(v || ''); el.say.classList.add('on'); sayT = 2.4; }
   function flash(b) { if (!b) return; b.classList.add('hit'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('hit'), 1500); }
   // which of the named hours the clock is nearest to
   function hour() { const C = Sky.cycle, c = ((Sky.clock % C) + C) % C; let best = TIMES[0][0], bd = 1e9; for (const [id] of TIMES) { let d = Math.abs(c - Sky.times[id]); d = Math.min(d, C - d); if (d < bd) { bd = d; best = id; } } return best; }
@@ -704,12 +703,12 @@ const UI = (() => {
     for (const b of el.time?.children || []) { b.classList.toggle('on', b.dataset.time === time); b.classList.toggle('now', b.dataset.time === now); }
     for (const b of el.kinds.children) b.classList.toggle('on', b.dataset.seg === kind);
     if (el.lapse) for (const b of el.lapse.children) b.classList.toggle('on', +b.dataset.lapse === U.lapse && time === 'auto');
-    const F = fauna(), ks = F && F.kinds && F.kinds.length ? F.kinds : [{ id: '', name: '鹿' }], sig = ks.map(k => k.id + ':' + k.name).join();
+    const F = fauna(), ks = F && F.kinds && F.kinds.length ? F.kinds : [{ id: '', name: "Deer" }], sig = ks.map(k => k.id + ':' + k.name).join();
     if (sig !== evSig) {
       evSig = sig; el.ev.textContent = '';
       for (const k of ks) el.ev.appendChild(mkBtn(T(k.name), 'animal', k.id));
       const s = document.createElement('i'); s.className = 'sep'; el.ev.appendChild(s);
-      el.ev.appendChild(mkBtn(T('航班'), 'plane', '1'));
+      el.ev.appendChild(mkBtn(T("Airliner"), 'plane', '1'));
     }
     const vs = views(), vsig = vs ? vs.map(v => v.id).join() : '';
     if (vsig !== vwSig) {
@@ -723,30 +722,13 @@ const UI = (() => {
     if (mtNav) mtNav.hidden = typeof App.newMountain !== 'function';
     if (el.seed) { const n = '#' + Course.seed; if (el.seed.textContent !== n) el.seed.textContent = n; }
     paintDaily();
-    el.oSnd.textContent = T(Sound.on ? '声音 开' : '声音 关'); el.oSnd.classList.toggle('on', !!Sound.on); el.oSnd.setAttribute('aria-pressed', Sound.on ? 'true' : 'false');
+    el.oSnd.textContent = T(Sound.on ? "Sound on" : "Sound off"); el.oSnd.classList.toggle('on', !!Sound.on); el.oSnd.setAttribute('aria-pressed', Sound.on ? 'true' : 'false');
     const fsOK = !U.hh && fsAvail(), full = !!document.fullscreenElement;
-    el.oFs.hidden = !fsOK; el.oFs.classList.toggle('on', full); el.oFs.textContent = T(full ? '退出全屏' : '全屏');
-    if (el.oLang) el.oLang.textContent = EN() ? 'Chinese' : 'English';
+    el.oFs.hidden = !fsOK; el.oFs.classList.toggle('on', full); el.oFs.textContent = T(full ? "Exit full screen" : "Full screen");
     if (el.oQ) { const q = T(Quality.label()); if (el.oQ.textContent !== q) el.oQ.textContent = q; el.oQ.classList.toggle('on', Quality.pick !== 'auto'); }
     paintVariants();
     paintWeather();
   }
-  // the language changed (the menu's own switch): the page's fixed words are I18N's; everything written from here is written again
-  function relang() {
-    scenicLabel = null; scenicButton();
-    for (const b of el.time.children) b.lastChild.textContent = T(b.dataset.time === 'auto' ? '自动' : (TIMES.find(q => q[0] === b.dataset.time) || [, b.dataset.time])[1]);
-    for (const b of el.kinds.children) b.textContent = T(SEG_NAMES[b.dataset.seg] || b.dataset.seg);
-    if (el.lapse) for (const b of el.lapse.children) b.textContent = +b.dataset.lapse === 1 ? T('正常') : b.dataset.lapse + '×';
-    evSig = vwSig = vSig = wxSig = null;
-    U.layout();
-    const run = U.state === 'run'; el.mk.textContent = T(run ? 'PAUSED · 暂停' : 'MENU · 菜单'); el.mGo.textContent = T(run ? '继续滑' : '自由滑');
-    if (U.hintKind && el.hint.classList.contains('on') && !/gap|done/.test(U.hintKind)) showHint(U.hintKind);
-    if (U.state === 'run' && U.segIdx >= 0) { try { const sg = Course.segs[U.segIdx]; if (sg) segCard({ idx: U.segIdx, type: sg.type }); } catch (e) { } }
-    if (el.tune) for (const n of el.tune.querySelectorAll('[data-zh]')) n.textContent = T(n.dataset.zh);
-    paint();
-    clkSig = ''; clockFrame();
-  }
-
   // ---- the hour. It is turned to, not cut to: the clock is run the short way round to the hour asked for in a second or two (the sun
   // keeps its bearing all day, so run backwards a sunset is simply a sunrise), and held there until the day is let go again
   U.setTime = function (id) {
@@ -772,9 +754,9 @@ const UI = (() => {
         ease = from < start ? turn(from, start, duration(start - from), reveal) : reveal;
       }
     }
-    paint(); say('时间', id === 'auto' ? '自动' : (TIMES.find(q => q[0] === id) || [])[1]);
+    paint(); say("Time", id === 'auto' ? "Auto" : (TIMES.find(q => q[0] === id) || [])[1]);
   };
-  // ---- 延时 (developer mode, for recording): the day runs LAPSES[i] times as fast, the hours and the day's own weather going by in a
+  // ---- Time-lapse (developer mode, for recording): the day runs LAPSES[i] times as fast, the hours and the day's own weather going by in a
   // minute or two (60×: one real second is an hour, the whole day in 24 s). Any press lets the day go again (a held hour is let go)
   // and, coming from 1×, hands the weather back to the day, so what goes by is the day's own run of spells. 1× is the day as it always was
   const LAPSES = [1, 10, 30, 60];
@@ -783,7 +765,7 @@ const UI = (() => {
     const W = wxMod();
     if (W && !W.auto && (W.level === 'aurora' || (x > 1 && from === 1))) W.setAuto(true);
     U.tod = 'auto'; ease = null; Sky.rate = x;
-    paint(); say('延时', x === 1 ? '正常' : x + '×');
+    paint(); say("Time-lapse", x === 1 ? "Normal" : x + '×');
   };
   U.nextLapse = function (dir) { const i = Math.max(0, LAPSES.indexOf(U.lapse)); U.setLapse(LAPSES[(i + (dir || 1) + LAPSES.length) % LAPSES.length]); };
   U.nextTime = function (dir) { const time = selectedTime(), i = TIMES.findIndex(q => q[0] === (time === 'auto' ? hour() : time)); U.setTime(TIMES[(i + (dir || 1) + TIMES.length) % TIMES.length][0]); };
@@ -793,22 +775,22 @@ const UI = (() => {
   const selectedTime = () => wxMod()?.level === 'aurora' ? 'night' : U.tod;
   U.setWeather = function (id) {
     const W = wxMod(); if (!W || !live()) return;
-    if (id === 'auto') { if (W.setAuto) W.setAuto(true); paint(); say('天气', '自动'); return; }
+    if (id === 'auto') { if (W.setAuto) W.setAuto(true); paint(); say("Weather", "Auto"); return; }
     const l = W.levels.find(q => q[0] === id); if (!l) return;
     try { W.set(id); } catch (e) { console.warn(e); }
-    paint(); say('天气', l[1]);
+    paint(); say("Weather", l[1]);
   };
   U.nextWeather = function (dir) { const W = wxMod(); if (!W) return; const L = W.levels, i = Math.max(0, L.findIndex(q => q[0] === W.level)); U.setWeather(L[(i + (dir || 1) + L.length) % L.length][0]); };
 
   // ---- the versions the owner picks between: their own page of the menu, not part of the game. One row for each choice in Variants, in
-  // groups (a choice this list does not know yet goes under 新加的), the current version filled, the recommended one marked with a grain of
-  // amber. A press switches at once (each module eases its own change); 恢复推荐 puts every choice back to the recommended version
-  const VGROUP = [['实验室人物（11 月 17 日）', ['rider', 'ride', 'rski', 'rboard', 'rtski', 'rtboard']], ['画面与音乐（11 月 16 日评审）', ['glint', 'gold', 'tbtn', 'nebday', 'nebnight', 'mlevel', 'tmusic', 'lsnow', 'plume', 'wbal', 'vary']], ['性能（11 月 17 日）', ['pslice', 'govjs', 'mbtap', 'patchd', 'bootq', 'tcull']], ['性能（11 月 19 日）', ['qtier']], ['人物动作（11 月 16 日评审）', ['mo1', 'medge', 'mo2', 'mo3', 'mo4', 'land', 'kring']], ['镜头', ['cam', 'wood', 'shots', 'tips', 'fptuck', 'edge', 'chatter', 'buffet']], ['人物与动作', ['body', 'cloth', 'poles', 'motion']],
-    ['画面', ['ghost', 'hi', 'nspray', 'nsky', 'cu']], ['雪', ['spray', 'curtain', 'sparkle', 'clumps', 'lens', 'pdepth', 'drift']], ['场景与天气', ['tpass', 'tgrain', 'tvar', 'rock', 'moon', 'aurora', 'snow', 'rtree', 'flag', 'sink', 'wind']], ['手感', ['keys']]];
+  // groups (a choice this list does not know yet goes under New), the current version filled, the recommended one marked with a grain of
+  // amber. A press switches at once (each module eases its own change); Reset to recommended puts every choice back to the recommended version
+  const VGROUP = [["Lab skier (Nov 17)", ['rider', 'ride', 'rski', 'rboard', 'rtski', 'rtboard']], ["Graphics and music (Nov 16 review)", ['glint', 'gold', 'tbtn', 'nebday', 'nebnight', 'mlevel', 'tmusic', 'lsnow', 'plume', 'wbal', 'vary']], ["Performance (Nov 17)", ['pslice', 'govjs', 'mbtap', 'patchd', 'bootq', 'tcull']], ["Performance (Nov 19)", ['qtier']], ["Skier motion (16 Nov review)", ['mo1', 'medge', 'mo2', 'mo3', 'mo4', 'land', 'kring']], ["Camera", ['cam', 'wood', 'shots', 'tips', 'fptuck', 'edge', 'chatter', 'buffet']], ["Skier & motion", ['body', 'cloth', 'poles', 'motion']],
+    ["Picture", ['ghost', 'hi', 'nspray', 'nsky', 'cu']], ["Snow", ['spray', 'curtain', 'sparkle', 'clumps', 'lens', 'pdepth', 'drift']], ["Scene & weather", ['tpass', 'tgrain', 'tvar', 'rock', 'moon', 'aurora', 'snow', 'rtree', 'flag', 'sink', 'wind']], ["Feel", ['keys']]];
   let vSig = null, wxSig = null;
   const varMod = () => { try { return typeof Variants !== 'undefined' && Variants && Array.isArray(Variants.defs) ? Variants : null; } catch (e) { return null; } };
   function initVariants() {
-    if (!VGROUP[VGROUP.length - 1][1].includes('feel')) VGROUP[VGROUP.length - 1][1].unshift('feel', 'fa', 'ebite');       // (滑行手感 and the rest of 07_game.js's feel, first under 手感)
+    if (!VGROUP[VGROUP.length - 1][1].includes('feel')) VGROUP[VGROUP.length - 1][1].unshift('feel', 'fa', 'ebite');       // (Ski feel and the rest of 07_game.js's feel, first under Feel)
     el.vrows = $('sw-vrows'); el.vreset = $('sw-vreset'); el.wx = $('sw-wx'); el.wxc = $('sw-wxc');
     const V = varMod(); if (V && V.on) V.on(() => { if (U.open) paint(); });          // (a choice registered or changed elsewhere: shown at once)
     addEventListener('keydown', e => { if (!U.dev || e.code !== 'KeyX' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || U.gone || !live()) return; const tag = e.target && e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA') return; U.nextWeather(e.shiftKey ? -1 : 1); });
@@ -822,13 +804,13 @@ const UI = (() => {
       if (sig !== vSig) {
         vSig = sig; el.vrows.textContent = '';
         const known = new Set(VGROUP.flatMap(g => g[1])), groups = VGROUP.map(([n, ids]) => [n, ids.map(id => defs.find(d => d.name === id)).filter(Boolean)]);
-        groups.push(['新加的', defs.filter(d => !known.has(d.name))]);
+        groups.push(["New", defs.filter(d => !known.has(d.name))]);
         for (const [gn, ds] of groups) {
           if (!ds.length) continue;
           const g = document.createElement('div'), h = document.createElement('i'); g.className = 'vgrp'; h.textContent = T(gn); g.appendChild(h);
           for (const d of ds) {
             const row = document.createElement('div'), lab = document.createElement('span'); row.className = 'vrow'; lab.textContent = T(d.label); row.appendChild(lab);
-            for (const [id, name] of d.opts) { const b = mkBtn(T(name), 'vn', d.name); b.dataset.vid = id; if (id === d.def) { b.classList.add('rec'); b.title = T('推荐'); } row.appendChild(b); }
+            for (const [id, name] of d.opts) { const b = mkBtn(T(name), 'vn', d.name); b.dataset.vid = id; if (id === d.def) { b.classList.add('rec'); b.title = T("Recommended"); } row.appendChild(b); }
             g.appendChild(row);
           }
           el.vrows.appendChild(g);
@@ -839,7 +821,7 @@ const UI = (() => {
       if (!el.vboot && el.vrows.parentNode) { el.vboot = document.createElement('p'); el.vboot.className = 'note'; el.vboot.style.cssText = 'opacity:.7;font-size:11px;line-height:1.5'; el.vrows.parentNode.insertBefore(el.vboot, el.vrows); }
       if (el.vboot && typeof App !== 'undefined' && App.bootT && App.bootT.length) {
         const B = App.bootT, r = B.find(x => x[0] === 'ready'), f = ms => (ms / 1000).toFixed(2) + 's';
-        el.vboot.textContent = T('启动用时') + ' ' + (r ? f(r[1]) : '…') + ' · ' + B.map((x, i) => x[0] === 'ready' ? null : T(x[0].replace(/^后补:/, '')) + ' ' + (x[0].startsWith('后补:') ? '+' + f(x[1] - (r ? r[1] : 0)) : f((B[i + 1] ? B[i + 1][1] : x[1]) - x[1]))).filter(Boolean).join(' · ') + ' · ' + (App.gfx ? App.gfx.caps.backend : '');
+        el.vboot.textContent = T("Start-up") + ' ' + (r ? f(r[1]) : '…') + ' · ' + B.map((x, i) => x[0] === 'ready' ? null : T(x[0].replace(/^Deferred: /, '')) + ' ' + (x[0].startsWith("Deferred: ") ? '+' + f(x[1] - (r ? r[1] : 0)) : f((B[i + 1] ? B[i + 1][1] : x[1]) - x[1]))).filter(Boolean).join(' · ') + ' · ' + (App.gfx ? App.gfx.caps.backend : '');
       }
       let all = true;
       for (const b of el.vrows.querySelectorAll('button')) { const on = !!V && (b.dataset.vn === 'starlight' ? Starlight.selected() : V.val[b.dataset.vn]) === b.dataset.vid; b.classList.toggle('on', on); if (on && !b.classList.contains('rec')) all = false; }
@@ -849,7 +831,7 @@ const UI = (() => {
   function paintWeather() {
     if (!el.wxc) return;
     const W = wxMod(), ls = W ? W.levels : [], ws = ls.map(l => l[0] + ':' + l[1]).join();
-    if (ws !== wxSig) { wxSig = ws; el.wxc.textContent = ''; if (W && W.setAuto) el.wxc.appendChild(iconBtn('wx', 'auto', WX_ICON.auto, T('自动'))); for (const [id, name] of ls) el.wxc.appendChild(iconBtn('wx', id, WX_ICON[id] || WX_ICON.light, T(name))); el.wx.hidden = !W; }
+    if (ws !== wxSig) { wxSig = ws; el.wxc.textContent = ''; if (W && W.setAuto) el.wxc.appendChild(iconBtn('wx', 'auto', WX_ICON.auto, T("Auto"))); for (const [id, name] of ls) el.wxc.appendChild(iconBtn('wx', id, WX_ICON[id] || WX_ICON.light, T(name))); el.wx.hidden = !W; }
     if (W) for (const b of el.wxc.children) {
       const selected = b.dataset.wx === (W.auto ? 'auto' : W.level);
       b.classList.toggle('on', selected);
@@ -861,17 +843,17 @@ const UI = (() => {
   function initTune() {
     el.tune = $('sw-tune'); if (!el.tune || !U.dev) return;
     const W = wxMod(); if (!W || !W.tune || !W.configure) return;
-    const t = W.tune, lab = zh => { const s = document.createElement('span'); s.dataset.zh = zh; s.textContent = T(zh); return s; };
+    const t = W.tune, lab = text => { const s = document.createElement('span'); s.textContent = text; return s; };
     const num = (key, val) => { const i = document.createElement('input'); i.type = 'number'; i.step = '1'; i.value = val; i.dataset.k = key; return i; };
     const row = (...nodes) => { const p = document.createElement('p'); p.className = 'trow'; for (const n of nodes) p.appendChild(n); el.tune.appendChild(p); };
-    const h = document.createElement('h4'); h.dataset.zh = '随机天气'; h.textContent = T('随机天气'); el.tune.appendChild(h);
+    const h = document.createElement('h4'); h.textContent = T("Random weather"); el.tune.appendChild(h);
     row(...W.forecastLevels.flatMap(([id, name]) => [lab(name), num('p.' + id, Math.round(t.p[id] * 100)), lab('%')]));
-    for (const [id, name] of W.forecastLevels) row(lab(name), lab('最短'), num('dur.' + id + '.0', t.dur[id][0]), lab('最长'), num('dur.' + id + '.1', t.dur[id][1]), lab('秒'));
-    row(lab('过渡'), num('ramp', t.ramp), lab('秒'), lab('种子'), num('seed', t.seed >>> 0));
+    for (const [id, name] of W.forecastLevels) row(lab(name), lab("Shortest"), num('dur.' + id + '.0', t.dur[id][0]), lab("Longest"), num('dur.' + id + '.1', t.dur[id][1]), lab("s"));
+    row(lab("Fade"), num('ramp', t.ramp), lab("s"), lab("Seed"), num('seed', t.seed >>> 0));
     const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!t.noRepeat; ck.dataset.k = 'noRepeat';
-    row(ck, lab('不连着同一种'));
+    row(ck, lab("Never twice in a row"));
     const now = document.createElement('p'); now.className = 'now'; now.id = 'sw-now'; el.tune.appendChild(now);
-    const note = document.createElement('p'); note.className = 'note'; note.dataset.zh = '开场先放晴，滑出一段后雪渐大，之后按这些设置自动切换。'; note.textContent = T(note.dataset.zh); el.tune.appendChild(note);
+    const note = document.createElement('p'); note.className = 'note'; note.textContent = T(note.dataset.zh); el.tune.appendChild(note);
     const onTune = () => {
       const g = k => el.tune.querySelector('[data-k="' + k + '"]'), val = k => { const i = g(k); if (!i || i.value === '') return null; const v = +i.value; return v === v ? v : null; };
       const o = { p: {}, dur: {} };
@@ -893,7 +875,7 @@ const UI = (() => {
     const W = wxMod(); if (!W || !W.spellAt) return;
     let s; try { s = W.spellAt(); } catch (e) { return; }
     const name = (W.levels.find(l => l[0] === s.id) || [, s.id])[1];
-    const line = (W.auto ? T('自动') + ' · ' : T('固定') + ' · ') + T(name) + ' · ' + Math.max(0, Math.round(s.left)) + T('秒');
+    const line = (W.auto ? T("Auto") + ' · ' : T("Held") + ' · ') + T(name) + ' · ' + Math.max(0, Math.round(s.left)) + T("s");
     if (n.textContent !== line) n.textContent = line;
   }
 
@@ -939,7 +921,7 @@ const UI = (() => {
       if (at.x != null) { const S = Game.s, z = S.p[2], h = Course.height(at.x, z, 0.5), n = Course.normal(at.x, z, 0.35); S.p[0] = at.x; S.p[1] = S.h = Game.y0 = h; S.n[0] = n[0]; S.n[1] = n[1]; S.n[2] = n[2]; }
       settle(); if (run) launch();
     })) return false;
-    if (U.state === 'title') say('路段', SEG_NAMES[type]);          // (in a run the name of the run comes up by itself)
+    if (U.state === 'title') say("Runs", SEG_NAMES[type]);          // (in a run the name of the run comes up by itself)
     return true;
   };
   U.nextKind = function (dir) { if (!U.dev) return false; const ks = Object.keys(SEG_TYPES), i = ks.indexOf(Course.segAt(-Game.s.p[2]).type); return U.gotoKind(ks[(i + (dir || 1) + ks.length) % ks.length]); };
@@ -955,30 +937,30 @@ const UI = (() => {
     return true;
   }
   U.newMountain = seed => !!U.dev && newMountain(seed);
-  function mtnWord(m) { return m ? (EN() ? m.en : m.zh) : ''; }
+  function mtnWord(m) { return m ? ((m.en)) : ''; }
   function sayMountain(n) {
     const m = typeof Course.mountainBySeed === 'function' && Course.mountainBySeed(n);
-    if (m) say('山', mtnWord(m)); else if (isDaily()) say('今日之山', dayLabel()); else say('山', '#' + (n == null ? Course.seed : n));
+    if (m) say("Mountain", mtnWord(m)); else if (isDaily()) say("Today's mountain", dayLabel()); else say("Mountain", '#' + (n == null ? Course.seed : n));
   }
   function onMountain(n) { settle(); reflect(n); sayMountain(n); paintDaily(); if (U.open) paint(); }
 
-  // ---- 今日之山: today's mountain (App.dailySeed: the Beijing day hashed). Open it from the title shortcut or developer seed row.
+  // ---- Today's mountain: today's mountain (App.dailySeed: the Beijing day hashed). Open it from the title shortcut or developer seed row.
   // Everything else is the mountain's as always (the splits,
   // the day card, the seed in the address). What it adds: the date beside the number, and this player's best on it today (the longest
-  // distance skied in one go from 出发, the top speed, the longest flight), kept in this browser until the day turns
+  // distance skied in one go from Start, the top speed, the longest flight), kept in this browser until the day turns
   const canPlayDaily = () => U.dev /*native{*/ || !!(self.COLD_SMOKE?.nativeWindow && !self.COLD_SMOKE.spatial) /*}native*/;
   const isDaily = () => canPlayDaily() && typeof App.isDaily === 'function' && App.isDaily();
-  const dayLabel = () => App.dayLabel(App.today(), EN());
+  const dayLabel = () => App.dayLabel();
   U.daily = function () {
     if (!canPlayDaily() || typeof App.dailySeed !== 'function') return false;
-    if (isDaily()) { say('今日之山', dayLabel()); return true; }
+    if (isDaily()) { say("Today's mountain", dayLabel()); return true; }
     return newMountain(App.dailySeed());
   };
   const DKEY = 'coldsmoke.daily';
   let DB = null, dbSaved = 0;
   function dbLoad() { const d = App.today(); if (DB && DB.d === d) return DB; DB = { d, seed: App.dailySeed(d), dist: 0, v: 0, air: 0, v3: 0, t3: 0 }; try { const o = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (o && o.d === d && o.seed === DB.seed) Object.assign(DB, { dist: +o.dist || 0, v: +o.v || 0, air: +o.air || 0, v3: +o.v3 || 0, t3: +o.t3 || 0 }); } catch (e) { } if (DB.v3 > 0) SP.d3 = { d, v: DB.v3 }; return DB; }
   function dbSave(force) { if (!DB) return; const t = performance.now(); if (!force && t - dbSaved < 10000) return; dbSaved = t; try { localStorage.setItem(DKEY, JSON.stringify(DB)); } catch (e) { } }
-  // (from the run so far: while it is on today's mountain. A run is one go from 出发; a change of mountain starts measuring afresh)
+  // (from the run so far: while it is on today's mountain. A run is one go from Start; a change of mountain starts measuring afresh)
   function dbTick() { if (!isDaily() || Game.mode !== 'run') return; const b = dbLoad(), R = SP.run; let up = false; if (R.dist > b.dist) { b.dist = R.dist; up = true; } if (R.v > b.v) { b.v = R.v; up = true; } if (R.air > b.air) { b.air = R.air; up = true; } if (up) dbSave(false); }
   function paintDaily() {
     const on = isDaily();
@@ -987,38 +969,38 @@ const UI = (() => {
     if (!el.daily) return;
     el.daily.hidden = !on; if (!on) return;
     const b = dbLoad(), f = [];
-    if (b.dist > 1) f.push(T('最远') + ' ' + (b.dist < 1000 ? Math.round(b.dist) + ' m' : (b.dist / 1000).toFixed(1) + ' km'));
-    if (b.v > 1) f.push(T('极速') + ' ' + Math.round(b.v * 3.6) + ' km/h');
-    if (b.air > 0) f.push(T('飞行') + ' ' + Math.round(b.air) + ' m');
-    if (b.v3 > 0) f.push(T('前三段') + ' ' + clock(b.t3));
-    const txt = '<em>' + T('今日之山') + ' · ' + dayLabel() + '</em>' + (f.length ? T('你今天在这座山上：') + f.join(' · ') : T('今天还没在这座山上滑过'));
+    if (b.dist > 1) f.push(T("Farthest") + ' ' + (b.dist < 1000 ? Math.round(b.dist) + ' m' : (b.dist / 1000).toFixed(1) + ' km'));
+    if (b.v > 1) f.push(T("Top speed") + ' ' + Math.round(b.v * 3.6) + ' km/h');
+    if (b.air > 0) f.push(T("Air") + ' ' + Math.round(b.air) + ' m');
+    if (b.v3 > 0) f.push(T("First three") + ' ' + clock(b.t3));
+    const txt = '<em>' + T("Today's mountain") + ' · ' + dayLabel() + '</em>' + (f.length ? T("Your best here today: ") + f.join(' · ') : T("Not skied here yet today"));
     if (el.daily.innerHTML !== txt) el.daily.innerHTML = txt;
   }
 
   // ---- the things otherwise met by chance, sent for
   U.animal = function (id) {
-    if (!live()) return; let name = '鹿', b = null;
+    if (!live()) return; let name = "Deer", b = null;
     try {
       const F = fauna();
       if (F) {
         const ks = F.kinds || []; let i = id ? ks.findIndex(q => String(q.id) === String(id)) : -1;
         if (i < 0 && ks.length) i = faunaI % ks.length;          // no kind asked for: each in turn, so that all of them get seen
         const k = i >= 0 ? ks[i] : null; if (k) faunaI = i + 1;
-        F.spawn(k ? k.id : undefined); name = k ? k.name : '动物'; b = k ? el.ev.querySelector('[data-animal="' + k.id + '"]') : null;
+        F.spawn(k ? k.id : undefined); name = k ? k.name : "Animal"; b = k ? el.ev.querySelector('[data-animal="' + k.id + '"]') : null;
       } else { if (Deer.ready && Deer.enabled !== false && !Deer.herd.length) Deer.spawn(); b = el.ev.querySelector('[data-animal]'); }
     } catch (e) { console.warn(e); }
-    flash(b); say('偶遇', name);
+    flash(b); say("Encounters", name);
   };
   // (the airliner's own clock is simply told that its time has come; it then flies its pass as it always does)
   U.plane = function () {
     if (!live()) return; const P = Sky.plane; if (!P) return;
-    let v = '航班 · 还在天上';
-    if (!P.on && Sky.planes !== false) { v = '航班 · 看' + (P.n % 2 ? '右' : '左') + '上方'; P.next = 0; }
-    flash(el.ev.querySelector('[data-plane]')); say('偶遇', v);
+    let v = "Airliner · still up there";
+    if (!P.on && Sky.planes !== false) { v = "Airliner · look up to the " + (P.n % 2 ? 'right' : 'left'); P.next = 0; }
+    flash(el.ev.querySelector('[data-plane]')); say("Encounters", v);
   };
   // ---- the views: picked by name in the menu, or stepped through (V, and the glyph over the jump)
   U.setView = function (id) { if (!live() || !Game.setView) return; try { Game.setView(id); } catch (e) { console.warn(e); } paint(); };
-  U.nextView = function (dir) { if (!live() || !Game.nextView) return; try { Game.nextView(dir || 1); } catch (e) { console.warn(e); } paint(); say('视角', viewName()); };
+  U.nextView = function (dir) { if (!live() || !Game.nextView) return; try { Game.nextView(dir || 1); } catch (e) { console.warn(e); } paint(); say("Views", viewName()); };
 
   // ---- a run held, and taken up again. Held, nothing of the run steps (Game.mode 'hold': the skier, the clock of the day, the animals and
   // the counts all wait) while the picture is still drawn, so the menu's changes show behind it. The world is let go gently: at three
@@ -1068,7 +1050,7 @@ const UI = (() => {
   // the picture itself is gone (the graphics device was taken away: the loop tells us). Nothing can be drawn again from here: say so, start over on a tap
   U.lost = function () {
     if (!el || U.gone) return; hold = null; if (U.open) U.menu(false); U.gone = true; U.paused = false; letGo(); hush(0, 0.05);
-    el.pause.classList.add('lost', 'on'); el.pause.setAttribute('aria-hidden', 'false'); el.pauseS.textContent = T('画面断开了'); el.pauseT.textContent = T('点一下重新上山');
+    el.pause.classList.add('lost', 'on'); el.pause.setAttribute('aria-hidden', 'false'); el.pauseS.textContent = T("THE PICTURE WAS LOST"); el.pauseT.textContent = T("Tap to ski again");
   };
 
   // per displayed frame, on the title page as in a run. dt is the frame's own (real) time: these are the interface's clocks, not the world's

@@ -14,22 +14,22 @@ const Post = (() => {
   // also from 07c_feel.js: radial, the least streak at the very corners of the frame at speed (picture heights; 0 = none), drawn toward radC,
   // the point in the frame the lens is heading for (uv); radIn, how far out from the middle it begins (1 = the middle of a side, 1.41 a corner)
   Object.assign(P, { radial: 0, radC: [0.5, 0.5], radIn: 0.6 });
-  // how strongly the sun's ghosts show is the owner's call (Variants, the 场景 panel): as delivered (four faint discs of one colour each, all
+  // how strongly the sun's ghosts show is the owner's call (Variants, the Scene panel): as delivered (four faint discs of one colour each, all
   // but lost in the picture), light, or clear (lensGhosts below: soft discs split into rainbow fringes, after the Steep reference). Each
   // version is [delivered ghosts, new ghosts]; a change is eased in over a few tenths of a second
   P.ghostV = { a: [1, 0], b: [0, 0.75], c: [0, 1.3] };
   const gPick = () => P.ghostV[typeof Variants !== 'undefined' && Variants.val.ghost] || P.ghostV.c;
-  if (typeof Variants !== 'undefined') Variants.def('ghost', '逆光光斑', [['a', '现在的'], ['b', '轻'], ['c', '明显']], 'c');
+  if (typeof Variants !== 'undefined') Variants.def('ghost', "Lens ghosts", [['a', "Current"], ['b', "Light"], ['c', "Strong"]], 'c');
   P.gOld = gPick()[0]; P.gNew = gPick()[1];
   // the crumbs of snow on the glass (Variants 'lens' b, c): a, as delivered (big hard-edged clots that read as stickers of popcorn); b, a
   // smaller crumb, a wider soft edge (it is far out of focus) and half as dense: a smudge of white rather than a thing on the picture.
   // [size, how much it covers, softness]
   P.lsnowV = { a: [1, 1, 0], b: [0.62, 0.55, 1] };
-  if (typeof Variants !== 'undefined') Variants.def('lsnow', '└ 镜头雪团', [['a', '原来'], ['b', '小而淡']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('lsnow', "Camera snow clumps", [['a', "Original"], ['b', "Smaller and lighter"]], 'b');
   // the cool white balance (composite below) is right by day and by night, but with the sun on the horizon it pushed the orange and gold of the
   // sky toward yellow-green, and the far ranges and the city went olive (photographs of a sunrise over a sea of cloud: orange, yellow, pale
   // blue, no green). b: neutral while the sun is low, cool again once it is up or well down. How much of the cool balance: 0..1
-  if (typeof Variants !== 'undefined') Variants.def('wbal', '日落白平衡', [['a', '原来'], ['b', '日落回中性']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('wbal', "Sunset white balance", [['a', "Original"], ['b', "Neutral at sunset"]], 'b');
   P.wbK = function () {
     if (typeof Variants === 'undefined' || Variants.val.wbal === 'a' || typeof Sky === 'undefined') return 1;
     return Math.max(Sky.milk || 0, Sky.night || 0);
@@ -37,7 +37,7 @@ const Post = (() => {
   // highlights: as delivered (the film curve per channel, so backlit spray and the glare round a low sun burn to a saturated yellow), or
   // losing their colour toward white as they near the top of the curve, the way film and the eye do (composite below). Eased like the ghosts
   const wPick = () => (typeof Variants !== 'undefined' && Variants.val.hi === 'a') ? 0 : 1;
-  if (typeof Variants !== 'undefined') Variants.def('hi', '高光', [['a', '原来'], ['b', '渐白']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('hi', "Highlights", [['a', "Original"], ['b', "Roll to white"]], 'b');
   P.white = wPick();
   let gfx, pDown0, pDown, pUp, pComp, pVis, pMask, pRad, pMB, visTex, visT, visInit = false, W = 0, H = 0;
   let rayA, rayAT, rayB, rayBT;
@@ -138,9 +138,9 @@ fn rider(wp: vec3f, c: vec4f) -> f32 { if (c.w <= 0.0) { return 1.0; } return sm
 // along a ski or a pole (a.xyz to b.xyz, a.w how thick a band stays sharp; 0: none): 0 on it, 1 as far again out. (The body's ball leaves the
 // tips of the skis out: they reach 1.3 m from its middle, further in the air, and were smeared as if they were the snow going by)
 fn limb(wp: vec3f, a: vec4f, b: vec4f) -> f32 { if (a.w <= 0.0) { return 1.0; } let ab: vec3f = b.xyz - a.xyz; let h: f32 = clamp(dot(wp - a.xyz, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0); return smoothstep(a.w, 2.0 * a.w, length(wp - a.xyz - ab * h)); }
-// 一起滑: the other skiers on the mountain (o: the middle of each body, w its size; m: how far it moved since the last frame). The rest of the
+// Ski together: the other skiers on the mountain (o: the middle of each body, w its size; m: how far it moved since the last frame). The rest of the
 // picture streaks as if it stood still, which is what the snow does; a skier going by at much the speed of the lens is not standing still,
-// and was smeared metres long (owner, 2026-11-22 22:56 UTC: 多人的话动态模糊好像有问题). On one of them the point is taken back along that
+// and was smeared metres long (owner, 2026-11-22 22:56 UTC). On one of them the point is taken back along that
 // skier's own movement instead, so each is as blurred as it really moves across the picture, and no streak of the snow takes its colour
 fn onO(wp: vec3f, c: vec4f) -> f32 { if (c.w <= 0.0) { return 0.0; } return 1.0 - smoothstep(1.35 * c.w, 2.0 * c.w, length((wp - c.xyz) * vec3f(1.0, 0.8, 1.0))); }
 fn othersMove(wp: vec3f) -> vec3f { return M.m0.xyz * onO(wp, M.o0) + M.m1.xyz * onO(wp, M.o1) + M.m2.xyz * onO(wp, M.o2) + M.m3.xyz * onO(wp, M.o3) + M.m4.xyz * onO(wp, M.o4) + M.m5.xyz * onO(wp, M.o5); }
@@ -210,7 +210,7 @@ fn frag(v: VOut) -> FOut { var o: FOut;
   };
   // the sun's visibility starts afresh with the next frame instead of easing from the last one drawn (a test that skips frames calls it)
   P.visCut = function () { visInit = false; };
-  if (typeof Variants !== 'undefined') Variants.def('mbtap', '模糊采样', [['a', '固定 9 到 16 次'], ['b', '按拖影长度']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('mbtap', "Blur sampling", [['a', "Fixed 9 to 16 samples"], ['b', "By motion streak length"]], 'b');
   // draws the streaked scene into the pass that is open. `dt`: the time the last frame took
   P.motionBlur = function (sceneTex, depthTex, dt) {
     for (let i = 0; i < 6; i++) { const q = P.others[i]; if (q) { O[i][0] = q.c[0]; O[i][1] = q.c[1]; O[i][2] = q.c[2]; O[i][3] = q.r; Mv[i][0] = q.m[0]; Mv[i][1] = q.m[1]; Mv[i][2] = q.m[2]; } else O[i][3] = 0; }
@@ -218,7 +218,7 @@ fn frag(v: VOut) -> FOut { var o: FOut;
     for (let i = 0; i < 4; i++) { const q = sg && sg[i]; if (q) { K.push([q[0][0], q[0][1], q[0][2], i < 2 ? 0.13 : 0.06], [q[1][0], q[1][1], q[1][2], 0]); } else K.push([0, 0, 0, 0], [0, 0, 0, 0]); }
     gfx.draw(pMB, { u: { p: [P.shutter / Math.max(dt, 1e-4), P.blurMax, P.blurFar, typeof Variants === 'undefined' || Variants.val.mbtap !== 'a' ? 1 : 0], d0: P.riders[0], d1: P.riders[1], rd: [P.radC[0], P.radC[1], P.radial, P.radIn], k0: K[0], k1: K[1], k2: K[2], k3: K[3], k4: K[4], k5: K[5], k6: K[6], k7: K[7], o0: O[0], o1: O[1], o2: O[2], o3: O[3], o4: O[4], o5: O[5], m0: Mv[0], m1: Mv[1], m2: Mv[2], m3: Mv[3], m4: Mv[4], m5: Mv[5] }, tex: { tA: sceneTex, tDepth: depthTex }, count: 3 });
   };
-  // (一起滑, 99b_net.js: up to six other skiers, each { c: middle of the body in render space, r: size, m: metres moved since the last frame drawn })
+  // (Ski together, 99b_net.js: up to six other skiers, each { c: middle of the body in render space, r: size, m: metres moved since the last frame drawn })
   P.others = []; const O = [], Mv = []; for (let i = 0; i < 6; i++) { O.push([0, 0, 0, 0]); Mv.push([0, 0, 0, 0]); }
   P.run = function (sceneTex, depthTex, display) {
     const m = P.mips;

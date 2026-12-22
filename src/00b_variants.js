@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- versions to compare (the owner picks one of each)
-// Every look or feel choice the owner should make lives here as 2-3 versions, so one row per choice can sit in the 场景 panel and the owner can switch
+// Every look or feel choice the owner should make lives here as 2-3 versions, so one row per choice can sit in the Scene panel and the owner can switch
 // while playing. A module registers its choice once at load and reads Variants.val[name] where it needs it (cheap: a property read).
-//   Variants.def('cam', '追身镜头', [['a', '现在的'], ['b', '低机位'], ['c', '折中']], 'b')  -> returns the current id
+// Variants.def('cam', 'Chase camera', [['a', 'Current'], ['b', 'Low'], ['c', 'Middle']], 'b') -> returns the current id
 //   if (Variants.val.cam === 'b') ...
 // The default is the version the team recommends. A viewer's pick is kept in this browser only (localStorage), so a reload keeps it; ?v-<name>=<id>
 // in the page address (dev and headless tests) overrides both. Variants.on(fn) hears (name, id) after a change; Variants.set(name, id) changes one.

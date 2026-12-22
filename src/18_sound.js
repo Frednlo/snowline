@@ -11,7 +11,7 @@
 //   creak   cold snow complaining as it is pressed: clearest when slow, under load
 const Sound = (() => {
   const A = { ctx: null, rig: null, on: true, level: 0.62, pc: {}, row: 1e9, creakFloor: 0.026 };
-  if (typeof Variants !== 'undefined') Variants.def('wind', '风声', [['a', '原样'], ['b', '大一点'], ['c', '更大']], 'b');       // (how loud the wind is: see the wind in R.update)
+  if (typeof Variants !== 'undefined') Variants.def('wind', "Wind sound", [['a', "As was"], ['b', "Louder"], ['c', "Loudest"]], 'b');       // (how loud the wind is: see the wind in R.update)
 
   // ---- source material: a few seconds of each kind of noise, computed once
   function material(ctx) {
@@ -272,7 +272,7 @@ const Sound = (() => {
       // together: it is the one the lens is turned by, so the eye and the ear get the same blow. Among trees the mountain's own wind is
       // shut out, on a ridge it is doubled, and heavier weather (Weather.wind) brings more of it; a tuck (tk: the one the body falls
       // into at speed, or the player's own) slips through it: quieter, tighter, steadier.
-      // How loud is the owner's to pick (the registry of versions, 风声): a, the wind as it was (its level standing still from 122 km/h,
+      // How loud is the owner's to pick (the registry of versions, Wind sound): a, the wind as it was (its level standing still from 122 km/h,
       // gusts of its own that nothing else knew of); b, as said here; c, the wind of a fifth more speed than is skied (louder and higher at
       // every pace). Every number is eased, so a change of pick is a second's swell, not a step
       const wv = typeof Variants !== 'undefined' ? Variants.val.wind : 'b', old = wv === 'a', ww = clamp((typeof Weather !== 'undefined' && Weather.wind) || 1, 0.2, 3);

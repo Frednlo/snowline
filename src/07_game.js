@@ -9,21 +9,21 @@ const Input = (() => {
   // d (owner, 2026-11-14: a held turn suddenly swinging into a skid after two seconds is wrong; I want to skid only when I ask for it): a
   // steering key or finger only ever carves, however long it is held or however far round the line has come; the skid is asked for with
   // the weight forward (↑ / W, or the steering finger pushed up) while turning, which is what throws the tails out on real skis (see
-  // 'fore/aft' in step). Steering by tilt does the same with 前压 (or the phone tipped forward, Variants 'tilt'); only with fore/aft off does it keep the old rule (tipped all the way over skids)
-  Variants.def('keys', '键盘转弯', [['a', '按半秒就搓'], ['b', '按两秒才搓'], ['c', '横过来才搓'], ['d', '前压才搓']], 'd');
+  // 'fore/aft' in step). Steering by tilt does the same with Fore (or the phone tipped forward, Variants 'tilt'); only with fore/aft off does it keep the old rule (tipped all the way over skids)
+  Variants.def('keys', "Keyboard turns", [['a', "Skid after ½ s"], ['b', "Skid after 2 s"], ['c', "Side-on only"], ['d', "Skid only with forward weight"]], 'd');
   // the feel of the skiing (a player's notes, 2026-11-13: the drag of the snow, the body's weight going over in a turn, speed and momentum).
   // a: as it was. b: the edges hold only so much (past it the skis wash out sideways, scrubbing speed: a hard turn at speed is a wide one);
   // the faster the heavier the body is to throw from edge to edge; a key comes on over a third of a second; the snow is stickier crawling,
   // the edges' friction grows with how hard a turn presses them, deep powder drags as deep as the skis ride in it (and less as they plane
   // up); the body goes over before the edges do, sinks onto a loaded turn, rides forward into a turn and back out of it. Default b since
   // the owner skied it (2026-11-13) (see the 'feel' notes through step() and updatePose)
-  Variants.def('feel', '滑行手感', [['a', '现在的'], ['b', '新的']], 'b');
+  Variants.def('feel', "Ski feel", [['a', "Current"], ['b', "New"]], 'b');
   // fore and aft (a skier's note, 2026-11-13: left/right is only half of it; pressure moved between the shovels and the tails, timed with the
   // turn, is what decides a carve from a skid). a: none, as before (up jumps, down tucks). b: up / W presses the shovels, down / S the tails,
   // nothing held is centred and skis exactly as a; the jump is Space alone and the tuck moves to Shift. On a touch screen the steering finger
   // does both: across turns, up presses the shovels, down the tails. Read in step() ('fore/aft') and updatePose; works on top of feel b
   // (default b since the owner skied it, 2026-11-13)
-  Variants.def('fa', '前后重心', [['a', '关'], ['b', '开']], 'b');
+  Variants.def('fa', "Fore / aft", [['a', "Off"], ['b', "On"]], 'b');
   // moguls (owner, 2026-11-14: over the bumps the speed hardly dropped, which is not true: a good skier folds the legs deep to soak up each bump,
   // and that costs speed; nobody hops bump to bump at speed). a: as it was, a flat extra friction over a field (0.12 of the load). b: what
   // the legs do costs what it costs. Every face that rises under the skis is folded into by the legs against the load they carry (that
@@ -36,7 +36,7 @@ const Input = (() => {
   // any inelastic blow: 1/2 mu v^2 dtheta^2, mu the share of the body that is struck (MOG_MU0, skis, boots and shins, when the legs are
   // already folding into the face in rhythm; the whole body, 1, when the skier meets it stiff), (3) in rhythm the legs press the skis down
   // the back of each bump and win back up to what they paid folding (pumping)
-  Variants.def('mog', '蘑菇减速', [['a', '原来'], ['b', '真实'], ['c', '纯物理']], 'c');
+  Variants.def('mog', "Mogul braking", [['a', "Original"], ['b', "Realistic"], ['c', "Physics only"]], 'c');
   // turning as a brake (owner, 2026-11-14: keep turning and you should come to a stop; there was no such thing). a: as it was (the lean
   // faded as the line came across the hill, so a held turn ended in a traverse still going down, and the skis skidded only when asked for).
   // b: what the snow and the slope do, nothing fitted. (1) The line may come round past across the hill, up to about 30 degrees uphill: there
@@ -45,23 +45,23 @@ const Input = (() => {
   // no tighter than its sidecut lets it (TB_RSC, an all-mountain ski's 14 m, times the cosine of the edge angle): a turn asked tighter than
   // that, slow and short, is pivoted, the tails scraping sideways, and the snow across the ski is the brake. (3) The skid a held key asks for
   // swings the skis on round to straight across the fall line (a hockey stop), not just a third of the way. Read in step()
-  Variants.def('tb', '转弯刹车', [['a', '原来'], ['b', '物理']], 'b');
-  // (单板侧切, owner 2026-11-23 00:29 UTC picked it: a snowboard's sidecut radius is about 7-8 m, half an all-mountain ski's 14, which the board
+  Variants.def('tb', "Braking in turns", [['a', "Original"], ['b', "Physics"]], 'b');
+  // (Snowboard sidecut, owner 2026-11-23 00:29 UTC picked it: a snowboard's sidecut radius is about 7-8 m, half an all-mountain ski's 14, which the board
   // shared. a: as it was, 14 m. b: the board 7.5 m, so on the board a turn is carved from about 6-7 m/s at 30-45 deg and skidded below, the
-  // same crossover the board solver's 真人表 body uses (design doc https://claude.ai/artifact/FPLuvpqpXJAvHdmWQw9s7A). Skis untouched)
-  Variants.def('sbrsc', '单板侧切', [['a', '14 m（原来）'], ['b', '7.5 m']], 'a');
+  // same crossover the board solver's motion-reference table body uses (design doc https://claude.ai/artifact/FPLuvpqpXJAvHdmWQw9s7A). Skis untouched)
+  Variants.def('sbrsc', "Snowboard sidecut", [['a', "14 m (original)"], ['b', '7.5 m']], 'a');
   // edge bite by the snow (owner 2026-11-18, the research on 'animation commitment': the body goes over first, the skis take hold a moment
   // later, and how soon depends on the snow). a: as it was, the line turns with the body's lean. b, c: the edges (S.edge) follow the lean the way
   // a ski's edge takes hold, the new edge running behind the body by EB_T s from the first number on hard, icy snow to the second in deep
   // powder; the old edge lets go twice as fast. (b is the one the owner played and chose, default since 2026-11-18; c twice its delay, tried and not chosen) The carve, its limit, the wash and the scrape heard read the edges; the body's
   // lean, which the pose reads, still leads. Read in step()
   // the phone's tilt (owner 2026-11-19). a: tilt steers, and only steers: the owner tried tilt doing forward and back too and it was too hard
-  // to control. Forward and back are the left thumb's up and down (前压 / 后压 on the cross, 19_ui.js), which works with the tilt at once:
+  // to control. Forward and back are the left thumb's up and down (Fore / Aft on the cross, 19_ui.js), which works with the tilt at once:
   // the thumb's across adds to the tilt's. b: the phone tipped forward (the top edge away) is the weight on the shovels, tipped back the
-  // tails, from however it was held as the run started. c: b with forward and back the other way round. In the 小红书 小工具, where the page's own tilt is switched
+  // tails, from however it was held as the run started. c: b with forward and back the other way round. In the Xiaohongshu mini app, where the page's own tilt is switched
   // off, the container's gyroscope (only how fast the phone turns, no angle: see I.onGyro) gives the tilt
-  Variants.def('tilt', '手机倾斜', [['a', '只转弯'], ['b', '转弯 + 前后倾'], ['c', '前后倾反过来']], 'a');
-  Variants.def('ebite', '换刃咬雪', [['a', '原来'], ['b', '随雪况'], ['c', '两倍延迟']], 'b');
+  Variants.def('tilt', "Phone tilt", [['a', "Steer only"], ['b', "Steer and shift weight"], ['c', "Invert fore and aft tilt"]], 'a');
+  Variants.def('ebite', "Edge bite", [['a', "Original"], ['b', "By the snow"], ['c', "Twice the delay"]], 'b');
   const I = { u: 0, fa: 0, faV: 0, faT: 0, faScript: null, btn: { jump: false, tuck: false }, jump: false, tuck: false, mode: 'touch', xr: null, tiltOK: false, tiltSeen: -1e9, gx: 0, zero: 0, pitch: 0, pitch0: 0, gyro: null, keys: {}, drag: null, kb: 0, kHeld: 0, kWas: 0, script: null, used: false };
   I.init = function (el) {
     addEventListener('keydown', e => { if (e.code !== I.mute) I.keys[e.code] = true; }); addEventListener('keyup', e => { I.keys[e.code] = false; if (e.code === I.mute) I.mute = null; });
@@ -92,7 +92,7 @@ const Input = (() => {
     if (I.zeroPending) { I.zero = clamp(I.gx, -0.3, 0.3); I.pitch0 = I.pitch; I.zeroPending = false; }       // however the phone is held as the run starts is 'straight ahead' and 'centred'
     I.tiltSeen = performance.now(); if (!I.tiltOK) { I.tiltOK = true; if (I.onTiltOn) I.onTiltOn(); }
   };
-  // the 小红书 小工具's gyroscope (miniTool.onGyroscopeChange, 19c_xhs.js): only how fast the phone turns about its own axes (rad/s), about
+  // the Xiaohongshu mini app's gyroscope (miniTool.onGyroscopeChange, 19c_xhs.js): only how fast the phone turns about its own axes (rad/s), about
   // 16 times a second, no angle and no gravity. So gravity is carried by hand: it starts where a phone held for play usually is (upright,
   // tipped back GY_HOLD), each frame turns against the phone's own turning (dg/dt = g x w, the last rate held until the next one comes), and
   // eases back toward that start over GY_TAU s, which keeps the sensor's slow drift from building up: let go of a tilt and the steering
@@ -120,7 +120,7 @@ const Input = (() => {
     return clamp(sign(d) * Math.max(0, Math.abs(d) - 0.06) / 0.30, -1, 1);             // (3.5 degrees of play, all of it by 21 degrees)
   }
   // must be called from a tap (iOS asks for permission); resolves true if motion events may arrive.
-  // (/*web{*/ … /*}web*/ is left out of the 小红书 小工具 build, where device orientation is switched off and the finger steers: tools/build-xhs.js)
+  // (/*web{*/ … /*}web*/ is left out of the Xiaohongshu mini app build, where device orientation is switched off and the finger steers: tools/build-xhs.js)
   I.requestTilt = async function () {
     if (self.COLD_SMOKE?.noTilt) return false;
     /*web{*/ try {
@@ -197,8 +197,8 @@ const Game = (() => {
   const GRIP_B = [1.0, 0.95], MU_B = [0.035, 0.04], PLOW_K = 3.5;
   // how much the edges hold (review 2026-11-14: a grip of 1 g means at 80 km/h no turn tighter than 51 m, wider than the steeps, so at speed
   // the only line is straight down. Good recreational skiers carve at 1-1.5 g). a: 1 g, as it was. b: 1.4 g, turns can be finished at speed
-  Variants.def('pcue', '坡感', [['a', '原来'], ['b', '陡处低头'], ['c', '低头 + 镜头高']], 'c');
-  Variants.def('grip', '抓地', [['a', '原来 1g'], ['b', '更稳 1.4g']], 'a');
+  Variants.def('pcue', "Slope feel", [['a', "Original"], ['b', "Look down on steeps"], ['c', "Look down with a raised camera"]], 'c');
+  Variants.def('grip', "Grip", [['a', "Original 1 g"], ['b', "Steadier 1.4 g"]], 'a');
   const GRIP_K = { a: 1, b: 1.4 };
   // (turning brake b) a ski's sidecut radius (m); where the lean fades as the line comes round, from and to (rad off the fall line; a: 0.80..1.30);
   // how far a held key swings the skis across (rad, a: 0.62; never past straight across the fall line either way)
@@ -210,7 +210,7 @@ const Game = (() => {
   const MOG_TAU = 0.1, MOG_WMAX = 3.4, MOG_MU0 = 0.25, MOG_I = 10, MOG_RK = 0.95, MOG_RD = 0.08, MOG_WIN = 0.18, MOG_P = 0.6, MOG_KR = 0.2;
   // the jump: time to wind up, how far the legs fold for it, the speed a tap and a full wind-up give, how long the drive lasts; how far a tuck sits down
   const CHG_T = 0.65, CHG_E = 0.27, POP_V0 = 1.5, POP_V1 = 3.3, POP_T = 0.14, TUCK_E = 0.07;
-  // (单板真人表, owner 2026-11-23 "单板蹲可以更低然后跳得更高一点": the board's wind-up now folds the legs much deeper (08a_board.js), and the longer
+  // (Snowboardmotion-reference table, owner 2026-11-23: the board's wind-up now folds the legs much deeper (08a_board.js), and the longer
   // drive through them sends it up faster: 1.2 x the pop, a full wind-up 0.55 -> 0.8 m of rise on the flat. Skis and the other board bodies as they were)
   const SB_POP = 1.2;
   // (Variants 'ebite' b, c, see its note above: how far the new edge runs behind the body (s, its time constant) on hard snow and in deep
@@ -247,11 +247,11 @@ const Game = (() => {
   // a plant at every edge change; c: the same, carried higher and wider, the outside hand thrown on round the turn (a freeride look)
   // HANDS: [wider, higher, further forward, higher and further forward for the outside hand, the same for the inside one] in metres, added to the stance's own
   const HANDS = { a: [0, 0, 0, 0, 0, 0, 0], b: [0.03, 0.07, 0.07, 0.04, 0.05, 0.12, 0.10], c: [0.06, 0.12, 0.10, 0.08, 0.09, 0.16, 0.12] }, PL_LEAD = 0.16, PL_HOLD = 0.14;
-  if (typeof Variants !== 'undefined') Variants.def('poles', '持杖', [['a', '原样'], ['b', '手在前'], ['c', '更舒展']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('poles', "Pole carry", [['a', "As was"], ['b', "Hands forward"], ['c', "Looser"]], 'b');
   // how the body moves under what the physics does (see updatePose, "motion"): a as before (the trunk turns with the skis, the poles swing on a clock);
   // b: shoulders and head stay on the fall line while the legs turn under them, a flex-and-rise through each edge change, a landing that is
   // soaked up and comes back past level once, a little chatter from the snow at speed
-  if (typeof Variants !== 'undefined') Variants.def('motion', '人物动作', [['a', '原来'], ['b', '新的']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('motion', "Skier motion", [['a', "Original"], ['b', "New"]], 'b');
   // the 2026-11-16 motion review: five corrections to the figure, each behind its own row so they can be compared one at a time (measured
   // with tools/motion, which is also the gate a change to the figure has to pass). None of them touches the physics: the skier goes down the
   // same line to the frame. Developer mode only for now, like the board (08a_board.js): without ?dev every row is a, whatever an address or an
@@ -268,14 +268,14 @@ const Game = (() => {
   //            landing and the hips then fold into it, a jump is driven to straight legs, and a tuck is let go as the jump is wound up;
   //   kring b: at a keyboard the ring that fills as a jump is wound up (the jump button's, on a phone) is shown too (19_ui.js, #chg)
   if (typeof Variants !== 'undefined') {
-    Variants.def('mo1', '动作·时序', [['a', '现在的'], ['b', '修正']], 'a'); Variants.def('medge', '板刃时序', [['a', '身体先走'], ['b', '和身体同步']], 'a');
-    Variants.def('mo2', '动作·雪杖', [['a', '现在的'], ['b', '修正']], 'a'); Variants.def('mo3', '动作·头和上身', [['a', '现在的'], ['b', '修正']], 'a'); Variants.def('mo4', '动作·起跳和落地', [['a', '现在的'], ['b', '修正']], 'a'); Variants.def('land', '落地缓冲', [['a', '之前的'], ['b', '伸腿接雪，蹲得更深']], 'b'); Variants.def('kring', '电脑上的蓄力圈', [['a', '不显示'], ['b', '显示']], 'b');
+    Variants.def('mo1', "Motion · timing", [['a', "Current"], ['b', "Corrected"]], 'a'); Variants.def('medge', "Edge timing", [['a', "Body first"], ['b', "With the body"]], 'a');
+    Variants.def('mo2', "Motion · poles", [['a', "Current"], ['b', "Corrected"]], 'a'); Variants.def('mo3', "Motion · head and trunk", [['a', "Current"], ['b', "Corrected"]], 'a'); Variants.def('mo4', "Motion · take-off and landing", [['a', "Current"], ['b', "Corrected"]], 'a'); Variants.def('land', "Landing absorption", [['a', "Previous"], ['b', "Extend to land, then crouch"]], 'b'); Variants.def('kring', "Jump charge ring (keyboard)", [['a', "Hidden"], ['b', "Shown"]], 'b');
     let dev = false; try { dev = !(self.COLD_SMOKE && self.COLD_SMOKE.noDev) && (/[?&]dev(=|&|$)/.test(location.search) || /\/dev\/?$/.test(location.pathname) || !!(self.COLD_SMOKE && self.COLD_SMOKE.dev)); } catch (e) { }
     if (!dev) for (const n of ['mo1', 'medge', 'mo2', 'mo3', 'mo4']) Variants.val[n] = 'a';      // (kring: shown to everyone, owner 2026-11-18)
   }
   // (the lens among trees is the owner's to choose. a: as it was. b: it closes up, and a tree in its way fades before it is reached.
   // c: it stays where it was, and only the fading is early. 14_trees.js reads the same choice for the fading)
-  if (typeof Variants !== 'undefined') Variants.def('wood', '林间镜头', [['a', '现在的'], ['b', '贴近'], ['c', '原位淡树']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('wood', "Camera in trees", [['a', "Current"], ['b', "Closer"], ['c', "Fade trees"]], 'b');
   // each kind of run its own picture (the owner's choice 'shots'; a: one picture everywhere, the sun and the city always top centre).
   // Per kind: the lens higher (m), its angle narrower (-) or wider (rad; the distance makes up, so the figure keeps its size), the skier
   // lower in the frame (+, the horizon with it), and a swing round the skier (rad; its side alternates from one section to the next) that
@@ -285,7 +285,7 @@ const Game = (() => {
   // c (the owner's ask, 2026-11-12): the same chase camera everywhere, only nudged per kind of run, and gently: a little closer or further,
   // a little higher or lower, the framing tipped a little up or down. Never swung round the skier (no side views), never the gully's low bank.
   const SHOTS_C = {}; for (const k in SHOTS) { const t = SHOTS[k]; SHOTS_C[k] = [t[0] * 0.35, t[1] * 0.5, t[2] * 0.5, 0]; }
-  if (typeof Variants !== 'undefined') Variants.def('shots', '分段机位', [['a', '不变'], ['b', '按路段大变'], ['c', '轻微变化']], 'c');
+  if (typeof Variants !== 'undefined') Variants.def('shots', "Camera per run", [['a', "Fixed"], ['b', "Big"], ['c', "Subtle"]], 'c');
   // on the title page, with no sun ahead, the lens looks a little to the left of the valley (and the skier stands on the right third, see updateCamera)
   G.titleYaw = -0.05;
   try { const m = typeof location !== 'undefined' && /[?&]sbcam=([-\d.]+)/.exec(location.search); if (m) G.sbCam = +m[1]; } catch (e) {}      // (dev only: how far the lens follows the board rider's hips, SBCAM)
@@ -293,8 +293,8 @@ const Game = (() => {
   const pc = {}, tn = { ok: false }, tnc = { ok: false }, rk = {}, ROCK_CAP = 0.3;
   let acc = 0;
 
-  // ---- 单板横站 (owner 2026-11-24 18:01 UTC: "一开始的时候单板你应该是横，就是板是横过来对着大地。斜过来加速，然后它才会…因为正常的单板是
-  // 可以横过来站住，这个是跟双板不一样的"). A board at the start stands across the slope on its uphill edge, held there by it: nothing moves it and
+  // ---- (owner 2026-11-24 18:01 UTC: ".,…
+  // "). A board at the start stands across the slope on its uphill edge, held there by it: nothing moves it and
   // nothing pushes it off (the skis' push-off and their never-stall push are the skis'). S.beta -PI/2 turns the nose to the left of the fall line,
   // so a regular rider's toes point down the hill: the heel edge is the uphill one and the rider faces down the slope, the lens behind. Steering
   // turns the board about the feet, SB_PIV rad/s at a full key: either key (and accelerate, faster) brings the nose round toward the fall
@@ -309,7 +309,7 @@ const Game = (() => {
     const n = Course.normal(x, z, 0.35); S.n = [n[0], n[1], n[2]]; S.t = [0, 0, -1]; S.r = [1, 0, 0];
     cam.init = false; G.runT = 0; G.dist = 0; G.drop = 0; G.topSpeed = 0; G.y0 = h; acc = 0; pose.init = false;
     still();
-    // (单板横站: a board put at the start stands across, the title page too; a scripted run's push-off sets it straight again, G.start)
+    // (: a board put at the start stands across, the title page too; a scripted run's push-off sets it straight again, G.start)
     S.sbStand = boardOn() ? 1 : 0; if (S.sbStand) { S.beta = -PI / 2; S.lean = SB_SL; }
   };
   // (and switching between skis and the board on the title page stands the board across, or the skis straight, at once)
@@ -323,7 +323,7 @@ const Game = (() => {
     S.load = GRAV * n[1]; S.bite = Math.min(S.load, 2 * GRAV); S.aReac = S.aSkid = S.aCarve = S.aDrag = S.wash = S.hdOff = 0; S.aMog = 0;
     S.jOn = false; S.jT = 0; S.jLock = true; S.charge = Math.max(0, S.charge - dt / 0.07); S.popT = -1; S.tuckIn = damp(S.tuckIn, 0, 5, dt); S.dp = 0; S.dpMore = false; S.autoP = false; S.bPush = 0;
     S.leanV += (90 * (SB_SL - S.lean) - 17.5 * S.leanV) * dt; S.lean += S.leanV * dt; S.edge = S.lean;
-    // (owner 2026-11-26 "按上或者加速或者左右都应该前进开始": any key starts the run. Left only turned the nose back across, where it already was, and
+    // (owner 2026-11-26: any key starts the run. Left only turned the nose back across, where it already was, and
     // accelerate pushed off along the nose as it stood, straight across the slope: from across, every key now swings the nose round to the fall
     // line (accelerate the fastest) and the board runs off once it is SB_GO round, as before)
     const go = S.crash <= 0 ? Math.max(smooth(0.15, 0.6, Math.abs(u)), Input.tuck ? 1.5 : 0, Input.jump ? 1 : 0, smooth(0.2, 0.6, Input.fa || 0)) : 0;      // (a dead zone: a phone held a little crooked steers a little all the time)
@@ -411,7 +411,7 @@ const Game = (() => {
     S.autoP = sound && !(TB && Math.abs(u) > 0.3) && Math.abs(S.lean) < 0.16 && Math.abs(S.beta) < 0.25 && !S.jOn && sp < (S.autoP ? V_AUTO1 : V_AUTO);
     const more = sound && (calm && (S.dpGo > 0 || Input.tuck && sp < V_HOLD) || S.autoP);
     S.dpMore = more;
-    // (单板, owner 2026-11-24 18:01 UTC: "单板时候你一旦加速，它就给原地往前推，这样设定简单一点": a rider on a board cannot step off it and push
+    // (Snowboard, owner 2026-11-24 18:01 UTC: a rider on a board cannot step off it and push
     // with a foot, so on the board the same control is a steady push along the board, the strokes' own average (DP_DV for a stroke of DP_T s, and
     // as little at speed: poleGain), eased on and off over about a fifth of a second. No stroke and no pole plants (their sound and snow came from
     // poles a board rider does not have); a scripted start's three strokes are the same push for three strokes' time)
@@ -470,7 +470,7 @@ const Game = (() => {
     // skier sideways down the hill (gHold, its pull across the line of travel, toward the outside of the turn asked for), and a skier set on
     // the uphill edges leans into the hill that much more, at any speed: so a slow skier can still hold a line across the slope, turn on up
     // it and stand there, where before, slow, the lean was too small to hold against the hill and the line sagged back down at ~11 km/h)
-    // ---- deep carve (owner 2026-11-17 21:29: "按住下再拐…更大的幅度，也拐得更急"). Down / S held WHILE steering is the skier driving the edges
+    // ---- deep carve (owner 2026-11-17 21:29: ). Down / S held WHILE steering is the skier driving the edges
     // over: more edge angle, and a ski tipped further bends into a tighter arc (its sidecut radius times the cosine of the edge angle), so the
     // same key turns harder and the body goes over further. Down held running straight is still the tails (fore/aft b below)
     // (the steering it waits for is remembered for half a second, and the depth eased: changing edges from one deep turn to the next the keys
@@ -763,12 +763,12 @@ const Game = (() => {
   const SPIN_U = 0.85, spinMin = tr => (TRK()[String(tr.id).split('+')[0]] || TRICKS[String(tr.id).split('+')[0]] || [0.5])[0];
   const PIVOT_T = 1.15;      // seconds the pivot back from switch takes on the snow (was 0.5)
   function spinShape(q, u, d, n, base, c) {
-    // (新求解器, fl.pre: the turn was thrown on the snow, shoulders first (THROW, below). The skis leave already turning at the rate they keep, and the
+    // (New solver, fl.pre: the turn was thrown on the snow, shoulders first (THROW, below). The skis leave already turning at the rate they keep, and the
     // shoulders, ahead by the throw, are caught up by the hips through the first half)
     const th = !!fl.pre && !base, a = (base + n * (th ? turn(u, 0.12) : turn(u))) * PI, b = bell(0.02, 0.2, 0.7, 0.95, u);
     q.yaw = d * a; q.c = c; q.own = b; q.tuck = 0.12 * b; q.sep = d * 0.38 * (th ? 1 - smooth(0.28, 0.55, u) : bell(0, 0.18, 0.28, 0.55, u));
     // (the head leads the turn and finds the landing before the body comes round to it; landed switch, it looks back down the hill)
-    q.head = d * Math.min(Math.ceil((base + n) / 2) * TAU - a, SOLV() ? 0.7 : 1.15) *      // (新求解器: 0.7, 40 deg. On top of the chest's own lead the head stood 75 deg round from the hips, Mac round 22: the face to the camera on a body still side on)
+    q.head = d * Math.min(Math.ceil((base + n) / 2) * TAU - a, SOLV() ? 0.7 : 1.15) *      // (New solver: 0.7, 40 deg. On top of the chest's own lead the head stood 75 deg round from the hips, Mac round 22: the face to the camera on a body still side on)
       (base ? 1 : th ? Math.max(smooth(0, 0.12, u), 0.43) : smooth(0, 0.12, u));      // (thrown: the head is already looking round, 0.5 rad, as the skis leave)
   }
   const SHAPES = {
@@ -780,7 +780,7 @@ const Game = (() => {
     tuck(q, u) { const b = bell(0.04, 0.34, 0.58, 0.93, u); q.c = 0.97; q.own = b; q.tuck = 0.3 * b; q.st = -0.06 * b; hands(q, -0.05, -0.16, -0.03, b); },
     // legs and arms flung wide: an X against the sky
     spread(q, u) { const b = bell(0.05, 0.3, 0.6, 0.93, u); q.c = 0.03; q.own = b; q.st = 0.7 * b; q.air = b; q.fore = 0.25 * b; hands(q, 0.10, 0.26, 0.04, b); },
-    // the spread eagle (the owner: "空中的动作再加一个张腿的"): legs straight and flung apart in a wide V to the sides, each ski rolled up on its outer
+    // the spread eagle (the owner: ): legs straight and flung apart in a wide V to the sides, each ski rolled up on its outer
     // edge with the leg (rollL/R) and its tip up, chest up, arms straight out and high; then the legs are drawn back together well before the snow (closed by 0.8 of the usable air,
     // which itself ends tOut before touchdown), so it never lands with the legs apart
     eagle(q, u) { const b = bell(0.06, 0.32, 0.56, 0.80, u); q.c = 0.02; q.own = bell(0, 0.22, 0.78, 0.97, u); q.st = 1.05 * b; q.lL = q.lR = 0.06 * b; q.rL = -0.62 * b; q.rR = 0.62 * b; q.pL = q.pR = 0.14 * b; q.air = b; q.fore = -0.15 * b; hands(q, 0.24, 0.30, 0.10, b); },
@@ -812,7 +812,7 @@ const Game = (() => {
     cork720(q, u, d) { spinShape(q, u, d, 4, 0, 0.90); q.flip = -0.56 * PI * Math.sin(PI * u); q.roll = d * 0.50 * Math.sin(PI * u); grabShape(q, u, d, 0.18, 0.82, 2); },
     cork900(q, u, d) { spinShape(q, u, d, 5, 0, 0.92); q.flip = -0.62 * PI * Math.sin(PI * u); q.roll = d * 0.54 * Math.sin(PI * u); grabShape(q, u, d, 0.18, 0.82, 3); },
     // (riding switch after a half turn: a quick pivot on the snow brings the skier round to face the hill again)
-    // (owner 2026-11-18: "它一下就转过去了，不可能，转正应该有一个过程". It was half a turn at a constant 444 deg/s, begun from nothing. Now PIVOT_T long and in
+    // (owner 2026-11-18:. It was half a turn at a constant 444 deg/s, begun from nothing. Now PIVOT_T long and in
     // three parts: a sink with the shoulders and head going round first (the wind-up, skis still on their line), the legs pushed long and the
     // skis, light, brought round under the body with a rate that eases in and out (360 deg/s at most), then a sink to take the skis' bite, and up)
     pivot(q, u, d) {
@@ -832,7 +832,7 @@ const Game = (() => {
     misty540: [1.14, 3.2, 0.85, 16], rodeo540: [1.14, 3.4, 0.85, 16], cork720: [1.26, 3.8, 1.0, 18], cork900: [1.46, 4.0, 1.2, 21]
   };
   const PAIRS = ['shifty', 'tuck', 'spread', 'daffy', 'scratch', 'grab', 'mute', 'tail', 'nose'];
-  // ---- 单板的空中动作 (owner 2026-11-25 "单板空中的模式就这些动作都加进去", design doc https://claude.ai/artifact/Vxzqp2c4GYygaxoXNbkPpu, "按建议来做"):
+  // ---- (owner 2026-11-25, design doc https://claude.ai/artifact/Vxzqp2c4GYygaxoXNbkPpu, ):
   // the board took the skis' list, half of which a board cannot do (legs apart, a stride, the eagle) and one grab. Its own list now, as the
   // Steep footage rides it: small and tight in the air, knees drawn up, one hand on the board, held, the other out; spins and flips grabbed.
   // q.gk = which grab (08a_board.js GRB: the hand and the place on the board); regular stance, the left hand is the front one
@@ -855,7 +855,7 @@ const Game = (() => {
     shifty(q, u, d, tr) { const b = bell(0.03, 0.34, 0.58, 0.94, u); q.yaw = d * Math.max(tr.amp, 0.92) * b; q.sep = -0.92 * q.yaw; q.c = 0.75; q.own = bell(0, 0.18, 0.74, 1, u); q.air = 0.55 * b; q.roll = -d * 0.22 * b; },
     back(q, u, d, tr) { flipB(q, u, 1); q.roll = d * 0.20 * Math.sin(PI * u); grabB(q, u, tr.gk || 'indy', 0.22, 0.78); },
     front(q, u, d, tr) { flipB(q, u, -1); q.roll = -d * 0.18 * Math.sin(PI * u); grabB(q, u, tr.gk || 'mute', 0.22, 0.78); },
-    // (off the axis: a flip and a spin at once, the Steep clips' 迷雾 / rodeo / cork. q.roll tilts the spin axis diagonally in mid-air and returns to 0 before touchdown)
+    // (off the axis: a flip and a spin at once, the Steep clips' / rodeo / cork. q.roll tilts the spin axis diagonally in mid-air and returns to 0 before touchdown)
     misty540(q, u, d, tr) { spinShape(q, u, d, 3, 0, 0.9); flipB(q, u, -1); q.roll = d * 0.42 * Math.sin(PI * u); grabB(q, u, tr.gk || 'indy', 0.20, 0.80); },
     rodeo540(q, u, d, tr) { spinShape(q, u, d, 3, 0, 0.9); flipB(q, u, 1); q.roll = -d * 0.46 * Math.sin(PI * u); grabB(q, u, tr.gk || 'method', 0.20, 0.80); },
     cork720(q, u, d, tr) { spinShape(q, u, d, 4, 0, 0.92); q.flip = -0.58 * PI * Math.sin(PI * u); q.roll = d * 0.52 * Math.sin(PI * u); grabB(q, u, tr.gk || 'stalefish', 0.18, 0.82); },
@@ -875,7 +875,7 @@ const Game = (() => {
   let rnd = RNG((Math.random() * 4294967296) >>> 0); G.trickSeed = n => { rnd = RNG(n >>> 0); fl.last = fl.last2 = ''; };
   function trickShape(tr, u, q) {
     clearQ(q); if (!tr) return q;
-    const SH = SHP(), sf = id => SH[id] || SHAPES[id];      /* (单板: its own shapes; the pivot back from switch is the skis') */ if (tr.seq) { const i = u < 0.5 ? 0 : 1; sf(tr.seq[i])(q, u * 2 - i, i ? -tr.dir : tr.dir, tr); } else sf(tr.id)(q, u, tr.dir, tr);
+    const SH = SHP(), sf = id => SH[id] || SHAPES[id];      /* (Snowboard: its own shapes; the pivot back from switch is the skis') */ if (tr.seq) { const i = u < 0.5 ? 0 : 1; sf(tr.seq[i])(q, u * 2 - i, i ? -tr.dir : tr.dir, tr); } else sf(tr.id)(q, u, tr.dir, tr);
     // (a tweak squeezed into a short hop is made smaller, not quicker: limbs are not flung out and back at whip speed. tr.k: how much of it)
     if (tr.k < 1) { const c = q.c; for (const key in q) q[key] *= tr.k; q.c = c; }
     return q;
@@ -892,19 +892,19 @@ const Game = (() => {
   // ones that read from in there: the spread and the eagle fling the skis out of the picture, and in a grab the head is folded out over the ski
   // tips with the hand on the ski behind and under the lens: nothing to see. A tuck, a daffy, a tail press: hands up in front, skis below)
   const FPOK = { scratch: 1, tuck: 1, daffy: 1 }, fpView = () => G.view === 'fp' || G.view === 'tips', fpOK = id => !fpView() || String(id).split('+').every(k => (BRD() ? FPOK_B : FPOK)[k]);
-  // 转体 (owner, 2026-11-26 "转体可以放开了？", with the jumps of Variants 'jumps' b). a: as above. b: every jump on the mountain (the small
+  // Spins (owner, 2026-11-26, with the jumps of Variants 'jumps' b). a: as above. b: every jump on the mountain (the small
   // humps and side hits too, not only the flagged kickers) is a jump: anything goes off it, half turns and the switch landing included;
   // any other flight of 0.8 s or more may turn half turns as well; and a hop may do a 180. HOP_GAP still keeps the terrain's own bumps
   // from turning the figure round every few seconds
-  if (typeof Variants !== 'undefined') Variants.def('spin', '转体', [['a', '只在插旗跳台'], ['b', '放开']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('spin', "Spins", [['a', "Marked jumps only"], ['b', "Allow anywhere"]], 'b');
   const SPIN_OPEN = () => typeof Variants === 'undefined' || Variants.val.spin !== 'a';
   const offKicker = () => { const s0 = -fl.P[2]; for (let b = Math.floor((s0 - 40) / 32), e = Math.floor((s0 + 16) / 32); b <= e; b++) for (const f of Course.feats.get(b) || []) {
     if (!(f.mark || f.sz && SPIN_OPEN()) || f.kind !== 'kicker') continue; const ds = s0 - f.s; if (ds < -14 || ds > f.len + 8) continue; if (Math.abs(fl.P[0] - Course.at(f.s + f.len, _kc).cx - f.u) < f.wid * 0.5 + 2.5) return true; } return false; };
   const bigAir = pred => offKicker() ? 2 : pred >= 0.8 ? 1 : 0, ODD = id => /^(180|540)|^(misty|rodeo)540|^cork900/.test(id), oddOK = (id, big) => big === 2 || SPIN_OPEN() && (big === 1 || id === '180'), hopOK = id => HOPS()[id] || id === '180' && SPIN_OPEN();
   function pickTrick(U, big) {
     if (U < 0.34) return null;
-    if (typeof LabRide !== 'undefined' && LabRide && LabRide.on()) return null;      // (实验室人物: its own moves, 08i_labride.js)
-    if (big < 2 && !G.forceTrick && fl.hopT != null && G.t >= fl.hopT && G.t - fl.hopT < HOP_GAP && !(BRD() && G.t - (fl.popAt == null ? -9 : fl.popAt) < 1.5)) return null;      // (on the board a jump the rider popped himself always gets its move: owner 2026-11-25 "原地跳没什么动作", 3 of 5 standing jumps did nothing)
+    if (typeof LabRide !== 'undefined' && LabRide && LabRide.on()) return null;      // (Lab skier: its own moves, 08i_labride.js)
+    if (big < 2 && !G.forceTrick && fl.hopT != null && G.t >= fl.hopT && G.t - fl.hopT < HOP_GAP && !(BRD() && G.t - (fl.popAt == null ? -9 : fl.popAt) < 1.5)) return null;      // (on the board a jump the rider popped himself always gets its move: owner 2026-11-25, 3 of 5 standing jumps did nothing)
     // (a spin goes the way the rider steers or leans at takeoff: flick left -> spin left, flick right -> spin right)
     const st0 = Math.abs(S.u) > 0.14 ? S.u : (Math.abs(S.lean) > 0.12 ? S.lean : 0), fa0 = S.fa || 0;
     const mk = id => { const n = (parseInt(id) / 180 || 0) + (NB[id] || 0); return { gk: BRD() && (n > 1 || id === 'back' || id === 'front') ? GSPIN[Math.floor(rnd() * GSPIN.length)] : null, id, n, spin: n > 0, base: 0, dir: Math.abs(st0) > 0.12 ? sign(st0) : rnd() < 0.5 ? -1 : 1, amp: 0.72 + 0.33 * rnd(), min: TRICKS[id] ? TRICKS[id][0] : 0 }; };
@@ -922,10 +922,10 @@ const Game = (() => {
     for (const id in TT) {
       const m = TT[id][0], minSp = TT[id][3] || 0;
       if (m > U || sp0 < minSp || (!big && !hopOK(id)) || (ODD(id) && !oddOK(id, big)) || !fpOK(id) || (id === 'eagle' && SOLV())) continue;
-      // (单/双板统一按起跳速度、滞空高度与起跳转向意图给概率权重：
-      //  - 起跳瞬时往左/右拐：强烈倾向朝该方向转体（180/360/540/720/Rodeo/Misty/Cork），方向严格跟随转向；
-      //  - 起跳前压/后压：倾向对应前/后空翻或斜轴空翻；
-      //  - 直滑起跳：中低空以帅气抓板/tweak为主，高速高空按概率出转体与大招；低速/低跳不出急促空翻)
+
+      // - /:(180/360/540/720/Rodeo/Misty/Cork):
+      // - /Aft:/;
+      // -:/tweak: /)
       const hiBoost = COOL[id] ? lerp(1, 2.4, smooth(0.85, 1.35, U) * smooth(13, 21, sp0)) : 1;
       const hiFade = !COOL[id] ? lerp(1, 0.18, smooth(0.90, 1.25, U)) : 1;
       let intent = 1;
@@ -933,7 +933,7 @@ const Game = (() => {
       else intent *= SPIN[id] ? 0.72 : 1.35;      // (straight off the lip: slightly more stylish grabs & tweaks)
       if (backK > 0.01 && BACK[id]) intent *= lerp(1, 3.5, backK);
       if (frontK > 0.01 && FRONT[id]) intent *= lerp(1, 3.5, frontK);
-      // (4 连跳防重复记忆：刚做过的极低概率，近 4 个做过的降权，连续跳台每个动作都不重样)
+
       const idx = hist.indexOf(id), rep = idx === 0 ? 0.02 : idx === 1 ? 0.18 : idx === 2 ? 0.45 : idx === 3 ? 0.7 : 1;
       const wt = TT[id][1] * hiBoost * hiFade * intent * sat((U - m) / 0.18 + 0.35) * Math.exp(-Math.max(0, U - m - 0.18) / TT[id][2]) * rep;
       c.push(id, wt); tot += wt;
@@ -975,14 +975,14 @@ const Game = (() => {
       if (!fl.took && fl.t < 0.25) {
         fl.tOut = clamp(0.2 * fl.pred, 0.2, 0.36); const U = fl.pred - 0.05 - fl.tOut, cur = fl.tr;
         if (cur && cur.id === 'pivot') fl.took = true;                                                                    // (already coming round)
-        // (owner 2026-11-18: "起跳的高度非常低，但是它就会做一个180度转向，然后非常快，一下就转回来…动作要跟真正腾空的高度搭配". A spin was chosen
+        // (owner 2026-11-18:. A spin was chosen
         // from the lip's forecast and begun on the snow; when the skis came off lower than forecast, nothing looked again, and the turn was squeezed
         // into the air there was, up to six times its pace, or finished on the snow in a few frames. Now the flight the physics really has is
         // checked as the skis leave: a spin it cannot hold at its own pace is let go (the shoulders come back square, below), and the half
         // turn back from switch is done only in air that holds one. Riding switch, a hop too small is ridden out and pivoted on the snow)
         else if (cur && fl.pre && cur.spin && !cur.base && U < SPIN_U * spinMin(cur)) { fl.back = cur.dir * Math.max(fl.thr || 0, 0.6); fl.tr = null; fl.pre = 0; fl.thr = 0; fl.plan = null; clearQ(q); fl.took = true; }      // (and the plan goes with it: kept, it was thrown again on the snow after the hop, the shoulders held round for half a second)
         else if (cur) { if (!fl.pre && U >= spinMin({ id: '180' }) && cur.spin && ((cur.base + cur.n) & 1)) startTrick({ id: '180', dir: cur.dir, spin: true, n: 1, base: 1, amp: 1, min: 0, big: 2 }); fl.took = true; }     // riding switch: a half turn back to forward (a shape still being let go of off the last hop is simply finished)
-        // (新求解器, owner 2026-11-18: "跳起来突然就转圈…转圈肯定是起的那一下要带一下的". A body in the air cannot start to turn: the turn is thrown
+        // (New solver, owner 2026-11-18:. A body in the air cannot start to turn: the turn is thrown
         // on the snow. A spin is only done when it was begun before the skis left (fl.pre, below); found in the air with nothing thrown, the
         // trick is one of the shapes that need no turn)
         else { let tr = planFor(U, fl.plan, fl.pred); const steered = Math.abs(S.u) > 0.14 || Math.abs(S.lean) > 0.14; if (SOLV() && !BRD() && !steered && bigAir(fl.pred) < 2 && tr && tr.spin) { tr = null; for (let i = 0; i < 8 && !tr; i++) { const t2 = pickTrick(U, bigAir(fl.pred)); if (t2 && !t2.spin) { t2.U = U; tr = t2; } } } if (tr) { startTrick(tr); fl.took = true; if (tr.big < 2) fl.hopT = G.t; } }
@@ -993,7 +993,7 @@ const Game = (() => {
     const lip = !S.air && fl.lipT < 0.45 && fl.lipAir >= 0.42;
     if (lip && !fl.tr) fl.plan = planFor(fl.lipAir - 0.05 - clamp(0.2 * fl.lipAir, 0.2, 0.36), fl.plan, fl.lipAir);
     if (!lip && !S.air && fl.lipAge > 0.6) fl.plan = null;
-    // (新求解器: a planned spin begins on the snow, in the last tenth of a second before the lip or through the push of a jump: the shoulders go
+    // (New solver: a planned spin begins on the snow, in the last tenth of a second before the lip or through the push of a jump: the shoulders go
     // first (the shape's own sep), the skis come round a few degrees, and the body leaves the snow already turning at its full rate)
     if (S.popT >= 0) fl.popAt = G.t;
     if (SOLV() && !S.air && !fl.tr && fl.plan && fl.plan.spin && Math.abs(fl.lb) < SPIN_LEAN && Math.abs(fl.lb + 0.3 * (fl.lbV || 0)) < SPIN_LEAN && S.contact && S.crash <= 0 && ((lip && fl.lipT < PRE_T) || (S.popT >= 0 && fl.lipAir >= 0.42 && fl.lipAge < 0.6))) { startTrick(fl.plan); fl.pre = 1; fl.preT = 0; fl.thr = 0; fl.back = 0; }
@@ -1106,7 +1106,7 @@ const Game = (() => {
     // the trunk came up 50 degrees in a seventh of a second, a jolt in arms and head at every take-off. One the player holds is kept, as before)
     fl.pop = S.popT >= 0 || fl.pop && S.air ? 1 : 0; const rdy = MO4 ? Math.max(fl.pop, fl.prep || 0) : 0;
     pose.tuck = sat(spring(fl, 'tk', Math.max(Math.max(S.tuck, pose.tuckHi) * (1 - w) * (1 - rdy), (S.tuckIn || 0) * (1 - q.own)) * (1 - dpK) + q.tuck + 0.45 * fl.soak, 11, kd));
-    pose.air = 0.42 * w * (1 - q.own) + q.air; pose.onSnow = S.contact ? 1 : 0;      // (新求解器, 08j_solver.js: whether the skis have snow under them, the physics' own word, not eased)
+    pose.air = 0.42 * w * (1 - q.own) + q.air; pose.onSnow = S.contact ? 1 : 0;      // (New solver, 08j_solver.js: whether the skis have snow under them, the physics' own word, not eased)
     // the body stands where the forces put it. Its inclination follows what the snow is pushing back with (sideways push over load: the
     // angle at which a skier is in balance), not the steering that causes it: so it is into the turn the moment the edges bite, and back
     // over the skis the moment the load comes off. (Over a crest, with no load to speak of, it holds what it had. In the air it stands over
@@ -1121,7 +1121,7 @@ const Game = (() => {
     fl.rl = S.load > 1.5 ? (fl.rl + dt) * (1 - fl.hold) : 0;
     if (S.load > 1.5) fl.balG = damp(fl.balG, Math.atan2(S.aReac, S.load), lerp(12, 120, smooth(0, 0.15, fl.rl)) * (1 - fl.hold), kd);
     fl.gk = damp(fl.gk, S.load > 1.5 ? 1 : 0, S.load > 1.5 ? 10 : fl.on && fl.t > 0.14 ? 9 : 0, kd); pose.bal = lerp(S.lean * 0.5, fl.balG, fl.gk);
-    const BMX = typeof Board !== 'undefined' && Board.on() && Variants.val.sbsol !== 'a' ? 1.13 : 0.92;      // (单板求解器 b: a board rider lays it down further, to 65 deg; owner 2026-11-22)
+    const BMX = typeof Board !== 'undefined' && Board.on() && Variants.val.sbsol !== 'a' ? 1.13 : 0.92;      // (Snowboard solver b: a board rider lays it down further, to 65 deg; owner 2026-11-22)
     const balT = lerp(S.lean, clamp(pose.bal || 0, -BMX, BMX), 0.8 * smooth(3, 9, sp));
     // (turned round in the air or riding switch, what was the body's right is its left: cy)
     fl.lean = damp(fl.lean, balT, 15, kd);
@@ -1141,7 +1141,7 @@ const Game = (() => {
     // (medge b: to the same instant after all. A ski boot holds the shin square to the ski sideways, so an edge a tenth of a second behind the
     // body was a shin leaning 18 degrees inside its boot at every edge change, knees pointing 46 degrees apart, and half of the poles through
     // the thighs. Only the drawing: the physics never read this edge)
-    // (单板横站: standing across, S.beta -PI/2 sets the uphill edge, 0.39 rad, as a skid's edge does)
+    // (: standing across, S.beta -PI/2 sets the uphill edge, 0.39 rad, as a skid's edge does)
     { const eT = clamp(Lv * 1.12 + S.beta * 0.25 * cy, -1.3, 1.3); if (FB && !first && !(typeof Variants !== 'undefined' && Variants.val.medge === 'b')) { fl.edB = spring(fl, 'edB', eT, lerp(30, 16, (1 - w) * (1 - sat(crash * 5))), kd); pose.edge = clamp(fl.edB, -1.3, 1.3); } else { fl.edB = eT; fl.edBV = 0; pose.edge = eT; } }
     // legs. The hips ride where the physics has the body, set lower by how the skier is standing (Xs); the legs are whatever it takes to
     // get from there to the skis. fl.l is how far they are folded (below 0) or reached out (above), in metres, measured from the hips;
@@ -1241,7 +1241,7 @@ const Game = (() => {
       pose.drive = MO4 ? (on ? fl.dv : (fl.dv || 0) * (1 - smooth(0, 0.3, fl.dOff))) : 0; }
     pose.crouch = clamp(smin(smax((0.08 - (MO4 && pose.drive > 0 && !S.air && !fl.dAir ? lerp(fl.l, Math.max(fl.l, 0.08), pose.drive) : fl.l)) / 0.38, 0.03, 0.1), 1, 0.15), 0, 1);
     pose.load = S.air ? 1 : S.load / GRAV;      // (the snow's push in g, for the board's legs to take: 08a_board.js KLD)
-    const bSk = S.sbStand ? 0 : S.beta;      // (单板横站: standing across is no skid: the body stands square on the board)
+    const bSk = S.sbStand ? 0 : S.beta;      // (: standing across is no skid: the body stands square on the board)
     fl.sepB = damp(fl.sepB, -bSk * 0.8 - fl.lean * 0.22, 8, kd); fl.hy = damp(fl.hy, fl.lean * 0.3 + bSk * 0.3, 6, kd);
     // (a turn in the air is wound up on the way in: shoulders drawn back against it as the body sinks, thrown into it as it stands up)
     // (the head is turned as a head is, through a spring: the look into a spin begins and ends without a jerk)
@@ -1275,7 +1275,7 @@ const Game = (() => {
     fl.foreS = damp(fl.foreS || 0, clamp(-0.25 * w * (1 - q.own) + q.fore - 0.5 * fl.soak, -1, 1), 8, kd); pose.fore = fl.foreS;
     // (mo4 b: reaching for a landing the chest stays forward over the feet, and through the landing while the legs fold: see solve)
     pose.reach = MOL ? fl.reach : 0;
-    // (land b, the owner 2026-11-18: "跳得高，落地有一个比较明显的蹲下去缓冲，而且是一接地赶紧缓冲". Stopping a fall of v over a distance d costs v^2 / 2d: met at
+    // (land b, the owner 2026-11-18:. Stopping a fall of v over a distance d costs v^2 / 2d: met at
     // 6 m/s and stopped in the 16 cm the hips used to travel that is 11 g, in 45 cm 4 g, which is why a person lands on long legs and folds deep. The
     // physics' own legs are stiffer than a person's (they stop 6 m/s in 28 cm), so for a hard landing the figure sits further down by itself
     // (pose.lnd, LND_H in 08_skier.js): in over 0.07 s from the touch, deepest 0.13 s after it, out over 0.4 s)
@@ -1286,15 +1286,15 @@ const Game = (() => {
     pose.cfast = !MOL || S.air ? 0 : (MO4 ? 1 : fl.rlK || 0) * (1 - smooth(0.2, 0.4, fl.tl));
     // (fore/aft, Variants 'fa': the stance itself moved, not a spring on it. Forward: hips over the toes, shins pressed into the tongues, chest a
     // little lower; back: hips behind the heels, sitting into the boots. 08_skier.js draws it from pose.fa; nothing of it in the air or a trick)
-    pose.fwd = boardOn() && Input.tuck && !S.sbStand && S.crash <= 0 ? 1 : 0;      // (单板: the player holding accelerate (not the start's own push-off), the body turns to face forward, owner 2026-11-24 19:44)
-    pose.beta = S.sbStand ? 0 : S.beta || 0;      // (单板求解器 c, 真人表: how far the board runs across its path, the skid the body follows)
-    // (单板: down held while steering is the deep carve, not the tails (deepT above, and the physics takes the deep share out of the tails' grip);
+    pose.fwd = boardOn() && Input.tuck && !S.sbStand && S.crash <= 0 ? 1 : 0;      // (Snowboard: the player holding accelerate (not the start's own push-off), the body turns to face forward, owner 2026-11-24 19:44)
+    pose.beta = S.sbStand ? 0 : S.beta || 0;      // (Snowboard solver c, motion-reference table: how far the board runs across its path, the skid the body follows)
+    // (Snowboard: down held while steering is the deep carve, not the tails (deepT above, and the physics takes the deep share out of the tails' grip);
     // the board figure was still told 'tails' and sat its hips 8-12 cm back over the back foot, back knee 85-95 deg against the owner's 62-70, 2026-11-23)
     const faP = Variants.val.ride === 'b' && (S.fa || 0) < 0 ? Math.min(0, (S.fa || 0) + (S.deep || 0)) : (S.fa || 0);
     pose.fa = damp(pose.fa || 0, faP * (1 - w) * (1 - q.own) * (1 - sat(S.crash * 5)) * (1 - smooth(0.3, 0.9, pose.tuck)), 9, kd);
     pose.liftL = q.lL; pose.liftR = q.lR; fl.tipUp = damp(fl.tipUp || 0, S.contact && typeof Tracks !== 'undefined' ? (Tracks.deep || 0) * lerp(0.22, 0.14, smooth(5, 18, sp)) * (1 - w) : 0, 5, dt);
     // (in deep powder the skis ride tips up, planing: the shovels come up out of the snow and the tails run low in it, more so when slow)
-    // and whatever else: a ski's shovel never digs into the snow (the owner: '任何情况下雪橇的头都不应该扎到雪里面'). A real ski bends and its tip
+    // and whatever else: a ski's shovel never digs into the snow (the owner: ''). A real ski bends and its tip
     // rides up over a hollow, a mogul's face, the lip of the run-out, the powder; this one is stiff, so where its tip would be under the
     // snow as drawn (the ground, and round the skier the powder standing above it: Tracks.lift) it is pitched up at the boot until the
     // shovel stands 2 cm clear. Measured on last step's skis, raised within a few hundredths of a second, let down over a few tenths
@@ -1311,7 +1311,7 @@ const Game = (() => {
       const sg = fl.plSg, tc = sn === sg ? (fl.lean * lv < 0 ? Math.abs(fl.lean / lv) : 9) : Math.abs(fl.lean) < 0.25 ? 0 : 9;   // (crossed already, between two steps: at once)
       // (fast, the pole is only swung forward and flicked toward the snow, not planted: at 50 km/h and more a tip held in the snow is left
       // behind by a third of a metre a frame, and the pole whipped back and was pulled out again within three or four frames, a twitch of the
-      // hand and the pole at every turn, owner 2026-11-13 '手还有杆莫名其妙抽搐'. A plant asked for at half its reach never touches: no pin)
+      // hand and the pole at every turn, owner 2026-11-13 ''. A plant asked for at half its reach never touches: no pin)
       if (sg && tc < PL_LEAD) { const pk = fl.plPk || 0; fl.plSg = -sg; fl.plPk = 0; if (pk > 0.14) { fl.plS = -sg; fl.plT = 0; fl.plDur = tc + PL_HOLD; fl.plK = lerp(0.62, 1, smooth(0.14, 0.32, pk)) * lerp(1, 0.5, smooth(8, 13, sp)); } } }
     const plWant = side => Variants.val.poles === 'a' ? quiet * sat(side * S.leanV * 0.75 - 0.15) * smooth(0.62, 0.20, -side * S.lean) * smooth(0.20, 0.03, side * S.lean)
       : fl.plS === side && fl.plT < (fl.plDur || 0) ? quiet * fl.plK : 0;
@@ -1322,7 +1322,7 @@ const Game = (() => {
     // hands, beyond what the stance gives them: low and back as the body sinks before a jump, forward and apart to meet the landing,
     // forward and down as a hard one is taken up, and wherever the trick wants them
     // (a landing: the hands go forward and up for balance as the legs take it, not down to the knees)
-    // (新求解器, the deep squat of a full charge (08_skier.js CHG_H): with the hips under the knees the fists of the tuck lay on the thighs and the
+    // (New solver, the deep squat of a full charge (08_skier.js CHG_H): with the hips under the knees the fists of the tuck lay on the thighs and the
     // forearms went through the knees (Mac round 18; 92 of 213 charged frames within the thigh). The hands are carried forward, up and a little
     // apart as the squat deepens: elbows ahead of the knees, fists before the chin)
     const SQX = 0.03, SQY = 0.08, SQZ = -0.12; const hk = 1 - dpK, hy0 = (-0.05 * fl.prep + 0.05 * fl.reach + 0.04 * fl.soak) * hk, hz0 = (0.08 * fl.prep - 0.12 * fl.reach - 0.16 * fl.soak) * hk, sq = Variants.val.solver === 'b' ? (S.charge || 0) * hk : 0, hx = (0.05 * fl.reach + 0.04 * fl.soak) * hk + SQX * sq;
@@ -1369,7 +1369,7 @@ const Game = (() => {
     // how the skis lie. On the snow: along the line of travel, on the snow's own plane taken over their length (tail, boot, tip, and a hand
     // to either side): a ski bridges a hollow, and over a lip it keeps the line it had instead of nodding down after the falling snow.
     let dx, dz; if (vh > 1) { dx = v[0] / vh; dz = v[2] / vh; } else if (S.sbStand) { const c = Math.cos(S.beta), s = Math.sin(S.beta), hx = S.t[0] * c + S.r[0] * s, hz = S.t[2] * c + S.r[2] * s, l = Math.hypot(hx, hz) || 1; dx = hx / l; dz = hz / l; } else { const l = Math.hypot(S.t[0], S.t[2]) || 1; dx = S.t[0] / l; dz = S.t[2] / l; }
-    // (单板横站: the board's line is the nose itself, so when it runs off along the nose nothing in the frame turns)
+    // (: the board's line is the nose itself, so when it runs off along the nose nothing in the frame turns)
     // (toward the end of a flight the snow that matters is the snow the skis will come down on: the plane is taken there, `ah` seconds ahead)
     const ah = fl.on ? fl.rem * smooth(0.5, 0.34, fl.rem) * smooth(0, 0.12, fl.t) : 0, qx = P[0] + v[0] * ah, qz = P[2] + v[2] * ah;
     const rx = -dz, rz = dx, Lh = 0.8, Wh = 0.45; Course.mogK = S.mogKe || MOG_K;
@@ -1401,8 +1401,8 @@ const Game = (() => {
       const ux = nx * c + bx * s, uy = ny * c + by * s, uz = nz * c + bz * s;
       ox += (nx - ux) * Hc; oy += (ny - uy) * Hc; oz += (nz - uz) * Hc; nx = ux; ny = uy; nz = uz;
     }
-    pose.mogK = S.mogKe == null ? 1 : S.mogKe;      // (新求解器: how much of a mogul's height the physics rides, the rest the legs are to take)
-    pose.sink = S.contact ? fl.L - S.e : 0;      // (新求解器: how far under the physics' own snow the figure's skis are put: soft snow, a landing)
+    pose.mogK = S.mogKe == null ? 1 : S.mogKe;      // (New solver: how much of a mogul's height the physics rides, the rest the legs are to take)
+    pose.sink = S.contact ? fl.L - S.e : 0;      // (New solver: how far under the physics' own snow the figure's skis are put: soft snow, a landing)
     root.pos[0] = P[0] + ox; root.pos[1] = fy + oy; root.pos[2] = P[2] + oz; root.fwd[0] = fx; root.fwd[1] = fyv; root.fwd[2] = fz; root.nrm[0] = nx; root.nrm[1] = ny; root.nrm[2] = nz;
     // (what the lens frames by: the feet on the snow; in the air the level the feet would hang at, which does not bob as the knees come up)
     fl.fr = lerp(fy, P[1] + 0.03 - 0.38 * Xs, fl.kc);
@@ -1443,7 +1443,7 @@ const Game = (() => {
     // on a steep pitch the lens rides higher and nearer, and so looks down the fall line: the slope is seen to drop away under the skier
     { const s0 = -p[2], sl = (Course.at(s0 - 14, _ca).baseY - Course.at(s0 + 14, _cb).baseY) / 28; cam.steep = damp(cam.steep || 0, smooth(0.44, 0.58, sl), 1.2, dt * q);
       cam.slA = damp(cam.slA == null || first ? Math.atan(Math.max(0, sl)) : cam.slA, Math.atan(Math.max(0, sl)), 1.0, dt * q); }
-    // (坡感, the owner 2026-11-14: the runs felt flat although they are 20-31 degrees. The level line was held a fifth below the top of the
+    // (Slope feel, the owner 2026-11-14: the runs felt flat although they are 20-31 degrees. The level line was held a fifth below the top of the
     // picture on every pitch, so a steep and a gentle run made the same picture. b: on a pitch the lens may look down past that, by about
     // 0.85 of the pitch over 7 degrees, so the far edge of the world climbs out of the top and the snow falls away below. c: b, and the lens
     // also stands up to 1.6 m higher and 0.8 m further back there, to see the run drop below the skier. Only the height and the
@@ -1505,7 +1505,7 @@ const Game = (() => {
     const hC = (portrait ? lerp(1.6, 1.3, k) : lerp(CL.h0, CL.h1, k)) - 0.3 * cam.low + 0.6 * cam.steep - CL.wh * cam.wood + cam.shH - 0.95 * (cam.idle == null ? 1 : cam.idle) + 0.6 * cam.jw * (1 - (cam.ja || 0)) + 0.55 * lost + 1.6 * slH;
     const yo = cam.yaw + orb, dx = Math.sin(yo), dz = -Math.cos(yo), rx = Math.cos(yo), rz = Math.sin(yo);
     const a = cam.anchor;
-    // (单板, owner 2026-11-26 "左右拐的时候身体不是应该相对稳定一点吗？现在完全是跟着腿左右摆动": the lens followed the board's line, the
+    // (Snowboard, owner 2026-11-26: the lens followed the board's line, the
     // physics' point under the feet, so through linked turns the board held the middle of the picture and the body swung out over it to
     // either side, the head 32 cm (steepLo) to 74 cm (steepHi) off the line. A rider's weight runs the smoother line (in the world the hips
     // swung 13 cm where the board swung 28) and the board goes out under it: so on the snow the lens follows the hips across the picture
@@ -1658,7 +1658,7 @@ const Game = (() => {
     if (S.sbStand) { S.beta = -PI / 2; S.lean = SB_SL; }
   };
   function pushOff(o) {
-    // (单板横站: a player's own start on the board (the title's go, a new place) stands across the slope and waits for the player, see boardStand;
+    // (: a player's own start on the board (the title's go, a new place) stands across the slope and waits for the player, see boardStand;
     // a scripted run (the tests, the replays, the director) pushes off as it always did)
     if (boardOn() && o && o.stand) { S.sbStand = 1; S.v[0] = S.v[1] = S.v[2] = 0; S.beta = -PI / 2; S.betaV = 0; S.lean = SB_SL; S.leanV = 0; S.dpGo = 0; return; }
     if (S.sbStand) { S.sbStand = 0; S.beta = S.betaV = 0; S.lean = S.leanV = 0; }

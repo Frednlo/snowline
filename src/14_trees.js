@@ -550,20 +550,20 @@ const Trees = (() => {
   // pushes through, then swing back; only the patch of boughs that stands right between the lens and the figure is thinned, so the skier is
   // always seen through it (the dithered see-through cut-out third-person games use for foliage); and the boughs keep rustling and shedding
   // snow for as long as the skier is in them (07_game.js 'rustle', 18_sound.js). A trunk met head on is still a knock, as it was)
-  if (typeof Variants !== 'undefined') Variants.def('tpass', '穿林', [['a', '树会淡出'], ['b', '树留着']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('tpass', "Through the trees", [['a', "Trees fade out"], ['b', "Trees stay"]], 'b');
   const stay = () => typeof Variants !== 'undefined' && Variants.val.tpass === 'b';
   // (how alike the trees are, the owner's choice 'tvar'. a: as it was: every tree of a kind the same shape and colour, the snow on all much
   // the same. b: no two alike: the needles' colour by stand and by tree, girth, how much snow each carries (see describe). c: as b, and a
   // mixed wood: larches bare for the winter and stone pines stand among the spruce in stands of their own. A change re-places the trees)
-  if (typeof Variants !== 'undefined') Variants.def('tvar', '树的多样', [['a', '现在的'], ['b', '每棵不同'], ['c', '混交林']], 'c');
+  if (typeof Variants !== 'undefined') Variants.def('tvar', "Tree variety", [['a', "Current"], ['b', "Unique per tree"], ['c', "Mixed forest"]], 'c');
   const vary = () => typeof Variants !== 'undefined' && Variants.val.tvar !== 'a';
-  // (the owner's choice 'tgrain', 树林闪烁. The hand-overs between a tree's levels of detail, the soft outline of a far tree's card and the
+  // (the owner's choice 'tgrain', Woods flicker. The hand-overs between a tree's levels of detail, the soft outline of a far tree's card and the
   // see-through window round the skier are all cut with a grain of pixels. a: as it was, a new grain every frame: meant to read as a blend at
   // 60 fps, but with nothing to average it over time the treeline sizzled, a fast flicker along every far crown (worst in grey heavy-snow light,
   // and the slower the frame rate the worse). b: the grain is held still, and a far card's outline is cut clean: the woods stand still;
   // and so is the pattern the light shafts' march is offset by (15_shafts.js), whose beams between the trees shimmered the same way.
   // Read by the shaders as U.lampDir.w, set in 90_render.js)
-  if (typeof Variants !== 'undefined') Variants.def('tgrain', '树林闪烁', [['a', '原来（逐帧颗粒）'], ['b', '稳定']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('tgrain', "Woods flicker", [['a', "Original (grain every frame)"], ['b', "Steady"]], 'b');
   const V0 = -0.9, V1 = 10.45, DR = 3.6, NSEG = 4;        // a card: model metres from its foot to its top, the depth it stores (+-DR toward the viewer), how many pieces it bends in
   const HWV = [];                                         // half-width of each kind's card (model metres)
   let gfx, pipe, pipeShadow, pipeBake, pipeDown, pipeDil, pipeCard, pipeCardShadow, pipeGhostZ, pipeGhost, pipeDust, atlasA, atlasB, barkMap, powderMap, baked = false;
@@ -813,7 +813,7 @@ const Trees = (() => {
   // Where a tree stands, how tall it is and which way it is turned are the course's; what kind it is and how it grew follow from those.
   const CH = 8, CS = CH * TREE_CELL, NF = 12, chunks = new Map(), _at = {};
   // the stunted spruce up on a ridge: a as they were (young trees in even tiers), b flagged by the wind. (A change re-places the trees.)
-  Variants.def('rtree', '山脊树', [['a', '现在的'], ['b', '风旗云杉']], 'b'); Variants.on(n => { if (n === 'rtree' || n === 'tvar') chunks.clear(); });
+  Variants.def('rtree', "Ridge trees", [['a', "Current"], ['b', "Flag spruce"]], 'b'); Variants.on(n => { if (n === 'rtree' || n === 'tvar') chunks.clear(); });
   function describe(out, o, x, z, h, rot, hint, seed, kind) {
     const q = hash2U(Math.floor(x * 8), Math.floor(z * 8)) & 0xffff, r1 = hash2(q, 71), r2 = hash2(q, 72), r3 = hash2(q, 73), r4 = hash2(q, 74), mode = Variants.val.tvar;
     const ca = Course.at(-z, _at), ridge = ca.ridge || 0, off = Math.abs(x - ca.cx) - ca.hw;

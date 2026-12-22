@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- immersive mode in a headset (WebXR; first target: Safari on Apple Vision Pro)
-// Only where the browser says it can open an immersive session does any of this show: the title page then has a 沉浸模式 button, and the
+// Only where the browser says it can open an immersive session does any of this show: the title page then has a Immersive button, and the
 // page is drawn with WebGL2 from the start (99_main.js), because WebXR hands its framebuffer to WebGL alone. A computer or a phone never
 // sees it and draws exactly as before.
 //
@@ -391,7 +391,7 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
     gfx.endFrame();
     /*native{*/
     if (shot) {
-      photo.message = '正在保存';
+      photo.message = "Saving…";
       self.COLD_SMOKE.saveGamePhoto(shot.id).then(message => { photo.message = message; })
         .finally(() => gfx.destroyTexture(shot));
     }
@@ -403,13 +403,13 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
   function panelContent() {
     const t = s => I18N.t(s);
     /*native{*/
-    if (X.photoMode) return { kind: 'photo', lines: [t(X.photoMode.message || '转头取景 · 左摇杆移动'), t('X 拍摄 · B 返回滑行')] };
+    if (X.photoMode) return { kind: 'photo', lines: [t(X.photoMode.message || "Look to frame · Move with left stick"), t("X: take photo · B: resume skiing")] };
     if (!X.bodyControls && (UI.state === 'title' || UI.state === 'starting')) {
-      return { kind: 'title', lines: [t('按手柄 A 出发'), t('左摇杆转向和调整重心'),
-        t('按住 A 蓄力，松开起跳 · RT 加速'), t('LB / RB 换视角 · X 拍照'), t('Y 校准正前方 · 菜单键退出')] };
+      return { kind: 'title', lines: [t("Press A to start"), t("Left stick to steer and shift weight"),
+        t("Hold A to charge, release to jump · RT to tuck"), t("LB / RB: change view · X: photo mode"), t("Y to recenter · Menu to leave")] };
     }
     /*}native*/
-    if (UI.state === 'title' || UI.state === 'starting') return { kind: 'title', lines: [t('捏一下手指 出发'), t('左右歪头转弯 · 转弯时头往后压刃拐急，头往前搓雪减速'), t('右手捏住 蹲低加速 · 左手捏住 蓄力，松开起跳'), /*native{*/self.COLD_SMOKE?.spatial ? t('手柄：左摇杆转向 · A 起跳 · RT 加速 · 菜单键退出') : /*}native*/t('按数码表冠退出')] };
+    if (UI.state === 'title' || UI.state === 'starting') return { kind: 'title', lines: [t("Pinch to start"), t("Lean your head to turn · head back in a turn to carve tighter, forward to skid and slow"), t("Right pinch held: tuck · Left pinch held: load a jump, let go to fly"), /*native{*/self.COLD_SMOKE?.spatial ? t("Stick: steer · A: jump · RT: tuck · Menu: exit") : /*}native*/t("Press the Digital Crown to leave")] };
     if (UI.state === 'run') return { kind: 'run', lines: [String(Math.round((Game.s.speed || 0) * 3.6))] };
     return null;
   }

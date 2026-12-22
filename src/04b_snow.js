@@ -1,23 +1,23 @@
 // ---------------------------------------------------------------- the snow, version b (Variants 'snowr', default b since the owner merged it 2026-11-14; a: the snow as it was)
 // From the snow-rendering research the owner asked for (2026-11-13). The first b had six parts; side by side the owner could not tell most
 // of them from a, so only the three that show were kept, each on its own switch:
-//   snr2 闪光不闪烁  glints after Wang & Bowles 2016 ("Sparkly but not too sparkly"): each glint a soft dot never smaller than about a
+// snr2 glints after Wang & Bowles 2016 ("Sparkly but not too sparkly"): each glint a soft dot never smaller than about a
 //                  pixel and a half, dimmer the bigger it is, held to a ceiling, and fading into the mean sheen of the glints where the
 //                  cells grow too small to show. Small, very bright one-pixel flashes were what flickered on phones drawn at a lower
 //                  resolution, and what the bloom turned into a blown-out patch beside the sun
-//   snr4 雪痕边埂  the edges of a carving ski squeeze up a berm of snow along each side of the track (more on the packed run)
-//   snr6 压雪纹    the groomed run: its wind ripples planed off, the corduroy a groomer leaves (ribs 3.2 cm apart down the run) and the lanes
-//                  of its passes. Not at 流畅
+// snr4 the edges of a carving ski squeeze up a berm of snow along each side of the track (more on the packed run)
+// snr6 the groomed run: its wind ripples planed off, the corduroy a groomer leaves (ribs 3.2 cm apart down the run) and the lanes
+// of its passes. Not at Performance
 // The terrain shader (04_terrain.js) asks M.sf / M.sg which parts are on, and reads the run's lie from a table (M.ct0..15, along z) that
 // this module fills every frame. Tracks (17_tracks.js) asks SnowLook.trackK for the berm.
 const SnowLook = (() => {
   const S = { N: 16, DZ: 50, BACK: 100 };
   const VS = typeof Variants !== 'undefined' ? Variants : null;
-  const PARTS = [['snr2', '└ 闪光不闪烁'], ['snr4', '└ 雪痕边埂'], ['snr6', '└ 压雪纹']];
-  if (VS) { VS.def('snowr', '雪面渲染', [['a', '原来的'], ['b', '新的']], 'b'); for (const [n, l] of PARTS) VS.def(n, l, [['on', '开'], ['off', '关']], 'on'); }
+  const PARTS = [['snr2', "└ Stable sparkle"], ['snr4', "└ Track berms"], ['snr6', "└ Groomed texture"]];
+  if (VS) { VS.def('snowr', "Snow surface rendering", [['a', "Original"], ['b', "New"]], 'b'); for (const [n, l] of PARTS) VS.def(n, l, [['on', "On"], ['off', "Off"]], 'on'); }
   // the glints on the snow (snr2): a, as delivered (4-10 px flecks with a rainbow tint, out to 220 m: at speed the shutter drew them into
   // dashes); b, as photographs show them: pinpoints, close by only, nearly white, going over into a smooth sheen toward the sun further off
-  if (VS) VS.def('glint', '└ 雪面闪点', [['a', '原来'], ['b', '收细']], 'b');
+  if (VS) VS.def('glint', "└ Snow glints", [['a', "Original"], ['b', "Finer"]], 'b');
   S.b = () => !!VS && VS.val.snowr === 'b';
   S.on = n => S.b() && VS.val[n] !== 'off';
   // the uniforms the terrain takes: sf.x = fine glints (Variants 'glint' b), sf.y = soft glints; sg = (groomed run, tracks, -, quality level); sn = (z of the table's first row,

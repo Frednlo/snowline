@@ -4,13 +4,13 @@
 // (so its form changes, and never comes round again), light streams down its threads along a flow field (two lives a place, started at
 // different moments in different places, so it never pulses as one), lanes of dark dust ride a different current from the glow they hide,
 // and light travels through it: fronts running outward from the stars, waves running along the arms, knots that come up and die away.
-// ---- how much colour the night sky carries (the owner: "收"). One colour statement at night, the nebula's rose; the rest calmer:
+// ---- how much colour the night sky carries (the owner: "Toned"). One colour statement at night, the nebula's rose; the rest calmer:
 // tp = how far the nebula's teal threads are pulled toward a grey violet, ns = the nebula's saturation, cs = the city's lights' saturation
 // (night only), bd = the share of searchlights still burning (half of them go), bk = the rest's strength. Eased, so a switch never snaps.
 const NSKY = (() => {
   const T = { a: [0, 1, 1, 1, 1], b: [0.62, 0.85, 0.62, 0, 1], c: [0.80, 0.70, 0.42, 0, 0.7] };
   const VN = typeof Variants !== 'undefined' ? Variants : { val: {}, def() { } };
-  VN.def('nsky', '夜空颜色', [['a', '原来'], ['b', '收'], ['c', '更收']], 'b');
+  VN.def('nsky', "Night sky colour", [['a', "Original"], ['b', "Toned"], ['c', "More toned"]], 'b');
   const K = { v: (T[VN.val.nsky] || T.b).slice(), t: null };
   K.step = function (t) { const g = T[VN.val.nsky] || T.b, f = K.t === null ? 1 : 1 - Math.exp(-Math.max(0, Math.abs(t - K.t)) * 3); K.t = t; for (let i = 0; i < 5; i++) K.v[i] += (g[i] - K.v[i]) * f; return K.v; };
   return K;

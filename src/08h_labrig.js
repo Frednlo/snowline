@@ -94,7 +94,7 @@ function LabRig(H, Skier) {
     for (const s of ['L', 'R']) J['ankle' + s] = mad(J['foot' + s], feet[s].Y, L.ankle);
     // ---- the skis on the snow. The game's snow is y = 0 under the skier (its own figure stands its ski bases there, 08_skier.js; the tracks read
     // the same). The lab's figure stood on the lab's floor, and carried over it left the bases off the game's snow: 2 cm in a turn, 6 cm in a
-    // deep carve, and 3.5 cm into it in a long turn (owner's screenshot 2026-11-17: "板都飘到空中了"). So the lowest point of the two ski bases
+    // deep carve, and 3.5 cm into it in a long turn (owner's screenshot 2026-11-17: ). So the lowest point of the two ski bases
     // (the flat running length under the boot, the ski's width) is put on the snow by moving the whole figure, and everything below that
     // follows from it. On a board, or in the air (st.parallel, the caller's on-snow weight), it stands back.
     let gnd = 0;
@@ -179,7 +179,7 @@ function LabRig(H, Skier) {
       F[B['hand' + sd]] = K.frameXY(J['wrist' + sd], sub(J['grip' + sd], J['elbow' + sd]), A.hand); }
     limb(B.thighL, J.hipL, J.kneeL, J.ankleL, [-1, 0, 0]); limb(B.thighR, J.hipR, J.kneeR, J.ankleR, [-1, 0, 0]);
     F[B.footL] = m4.fromBasis(feet.L.X, feet.L.Y, feet.L.Z, J.footL); F[B.footR] = m4.fromBasis(feet.R.X, feet.R.Y, feet.R.Z, J.footR);
-    // ---- no pole over a ski or between the legs, checked last, on the game's own skis (owner 2026-11-17 22:42, screenshot "右枝干又不对了": the
+    // ---- no pole over a ski or between the legs, checked last, on the game's own skis (owner 2026-11-17 22:42, screenshot: the
     // inside pole lay across its ski). The rules above aim the tip outside the lab's skis; the skis are then laid parallel and level on the
     // game's snow, which can bring a ski under the shaft. Every point of the shaft lower than 60 cm over the snow and alongside a ski is kept
     // at least 8 cm outside its own ski (square to the skis), the shaft turned out about the fist to get there. On a board there are no poles.
@@ -207,7 +207,7 @@ function LabRig(H, Skier) {
     d = sdF.smin(d, c(x, y, z, 0.0, -0.062, 0.0, 0.0, 0.016, 0.0, 0.041, 0.035), 0.012);          // the glove's cuff, reaching back inside the gauntlet (which ends 3 cm short of the wrist)
     // the four fingers, each three bones bent a little at each joint toward the palm (about 20, 30 and 15 deg, as a relaxed hand) and fanned a few degrees
     const FZ = [-0.027, -0.009, 0.009, 0.026], FL = [[0.042, 0.026, 0.021], [0.046, 0.029, 0.022], [0.043, 0.027, 0.021], [0.034, 0.021, 0.018]];
-    // (cold-smoke: owner 2026-11-24 21:52 UTC "平时滑的时候…手半握的这个姿势": a rider's hand is held half closed, not open. The game bends each
+    // (cold-smoke: owner 2026-11-24 21:52 UTC: a rider's hand is held half closed, not open. The game bends each
     // finger by K.gloveCurl when it is set (08a_board.js), the lab's own 20/30/15 otherwise. NOTE: a local change to this exported copy)
     const CURL = (K.gloveCurl || [20, 30, 15]), FAN = [-6, -2, 2, 7], R = [0.0108, 0.0102, 0.0094];
     for (let i = 0; i < 4; i++) { let p = [0.0, 0.092, FZ[i]], a = 0; const fa = FAN[i] * Math.PI / 180;
@@ -234,7 +234,7 @@ function LabRig(H, Skier) {
   // the pose the board rider's body is built in: the game's bind pose with the arms as the lab's riding stance carries them (elbows bent 20-40 deg,
   // not the bind's 100 deg round a pole's grip). Built bent and straightened by the skin, a sleeve bunches into a lump at the point of the elbow
   // (the owner, 2026-11-17 18:18); see lab/game_patches.js for how the mesh is made in this pose and taken back to the bind's
-  let BR = null; if (K.propHooks) K.propHooks.push(() => { BO = BA = BR = null; });      /* (身体比例 c: a new bind pose when the ride switches) */
+  let BR = null; if (K.propHooks) K.propHooks.push(() => { BO = BA = BR = null; });      /* (Body proportions c: a new bind pose when the ride switches) */
   K.bindRide = (solve, P0) => {
     if (BR) return BR;
     const s = fromLab(H.Skeleton.pose(sk, JSON.parse(JSON.stringify(H.Motion.sbOf(sk).P.ride)))), b = K.bind, Ci = m4.invert(s.F[B.chest]), Cb = b.F[B.chest];

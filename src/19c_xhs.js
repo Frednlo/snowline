@@ -1,20 +1,20 @@
-// ---------------------------------------------------------------- the 小红书 小工具 host, inside 小红书 only
+// ---------------------------------------------------------------- the Xiaohongshu mini app host, inside Xiaohongshu mini app only
 // What the container offers through window.xhs.miniTool beyond the boards (19b_rank.js), each used only where the client has it (a method
 // that is missing is a feature that is not there: nothing shows for it). Outside the container every call here does nothing.
-//   getWindowInfo (9.49+)   the host's own buttons (back, 我, share) lie over the page: the frame's gutters (--xl … --xb on #app) are widened
+// getWindowInfo (9.49+) the host's own buttons (back, Me, share) lie over the page: the frame's gutters (--xl … --xb on #app) are widened
 //                           on whichever side of the frame each one stands, so the speed, the menu glyph and the rest stay clear of them.
 //                           The frame may be laid on its side (#app.rot), so each button is carried into the frame's own coordinates first.
 //   setStorage (9.46+)      the player's settings (the versions picked, the language) kept in the container's storage, which
 //                           lasts; the page's localStorage is not promised to there. Read back before the game is built.
-//   postNote + writeTempFile + saveImageToPhotosAlbum   分享 in the menu: the picture as it stands into a new note, with the run's figures in
+// postNote + writeTempFile + saveImageToPhotosAlbum Share in the menu: the picture as it stands into a new note, with the run's figures in
 //                           the text; or the picture into the phone's photos.
-//   followAuthor / getFollowStatus (9.51+)   a quiet 关注作者 in the same place (gone for the author, 已关注 once followed).
+// followAuthor / getFollowStatus (9.51+) a quiet Follow the author in the same place (gone for the author, once followed).
 //   onGyroscopeChange + startGyroscope (9.50+)   the phone's turning, for steering and for forward and back by tilt: the container switches
 //                           off the page's own tilt, so its gyroscope is the only way (Input.onGyro). Started once, at 60 ms; where it fails
 //                           (no gyroscope: errCode 10002, or an older client) the finger steers, as before. The container pauses it in the background.
 const XHS = self.XHS = (() => {
   const X = { on: false };
-  const T = s => I18N.t(s), EN = () => I18N.en();
+  const T = s => I18N.t(s);
   const KEY = 'coldsmoke.prefs';
   let mt = null, app = null, sec = null, navB = null, probes = null, info = null, infoAt = 0, asking = null;
   const has = n => !!mt && typeof mt[n] === 'function';
@@ -24,7 +24,7 @@ const XHS = self.XHS = (() => {
 
   // ---- settings kept in the container's storage: one JSON object of the same keys the page keeps in localStorage
   const prefs = {}; let dirty = 0, saveT = null;
-  const OURS = k => /^cs\.v\./.test(k) || /^cs\.q\./.test(k) || k === 'coldsmoke.lang';
+  const OURS = k => /^cs\.v\./.test(k) || /^cs\.q\./.test(k);
   function put(k, v) { if (prefs[k] === v) return; prefs[k] = v; try { localStorage.setItem(k, v); } catch (e) { } dirty++; if (!saveT) saveT = setTimeout(save, 1500); }
   function save() {
     saveT = null; if (!dirty || !has('setStorage')) return; dirty = 0;
@@ -41,13 +41,11 @@ const XHS = self.XHS = (() => {
         if (o && typeof o === 'object') for (const k of Object.keys(o)) if (OURS(k) && typeof o[k] === 'string') {
           prefs[k] = o[k]; try { localStorage.setItem(k, o[k]); } catch (e) { }
           if (k.indexOf('cs.v.') === 0) Variants.set(k.slice(5), o[k]);
-          else if (k === 'coldsmoke.lang') I18N.set(o[k]);
         }
       } catch (e) { console.warn('prefs not read', e && e.errMsg); }
     }
     Variants.on((n, id, first) => { if (!first) put('cs.v.' + n, id); });
     Quality.keep = (k, v) => put(k, v);                                  // (the picked or learned Quality level, 00c_quality.js)
-    I18N.on(l => put('coldsmoke.lang', l));
     document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) { clearTimeout(saveT); save(); } });
   };
 
@@ -94,19 +92,18 @@ const XHS = self.XHS = (() => {
     X.gutters = g;
   }
 
-  // ---- the menu: 分享 (a note, the photos, the author)
+  // ---- the menu: Share (a note, the photos, the author)
   const node = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   X.init = function () {
     if (!mt) return;
     gyro();
     const menu = document.getElementById('menu'); if (!menu) return;
     { const b = self.COLD_SMOKE && self.COLD_SMOKE.build, o = menu.querySelector('section[data-sec="opt"]');
-      if (b && o) { const p = node('p', 'note', ''); p.style.opacity = '.6'; const f = () => { p.textContent = (EN() ? 'Build ' : '版本 ') + b; }; f(); I18N.on(f); o.appendChild(p); } }
+      if (b && o) { const p = node('p', 'note', ''); p.style.opacity = '.6'; p.textContent = 'Build ' + b; o.appendChild(p); } }
     navB = menu.querySelector('nav [data-sec="share"]'); sec = menu.querySelector('section[data-sec="share"]');
     if (navB && sec && (has('postNote') || has('saveImageToPhotosAlbum') || has('followAuthor'))) {
       navB.hidden = false;
       sec.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const a = b.dataset.x; if (a === 'note') note(b); else if (a === 'save') photo(b); else if (a === 'follow') follow(b); if (e.detail) b.blur(); });
-      I18N.on(() => { if (sec.classList.contains('on')) X.show(); });
     }
     X.layout();
     addEventListener('resize', () => setTimeout(X.layout, 80));
@@ -124,22 +121,22 @@ const XHS = self.XHS = (() => {
   X.show = function () {
     if (!sec) return;
     sec.textContent = '';
-    sec.appendChild(node('h4', null, T('SHARE · 分享')));
+    sec.appendChild(node('h4', null, T("SHARE")));
     const row = node('div', 'chips');
     const btn = (x, txt) => { const b = node('button', null, T(txt)); b.type = 'button'; b.dataset.x = x; row.appendChild(b); return b; };
-    if (has('postNote') && has('writeTempFile')) btn('note', '发一篇笔记');
-    if (has('saveImageToPhotosAlbum')) btn('save', '存到相册');
-    let fb = null; if (has('followAuthor')) { fb = btn('follow', '关注作者'); paintFollow(fb); }
+    if (has('postNote') && has('writeTempFile')) btn('note', "Post a note");
+    if (has('saveImageToPhotosAlbum')) btn('save', "Save to photos");
+    let fb = null; if (has('followAuthor')) { fb = btn('follow', "Follow the author"); paintFollow(fb); }
     sec.appendChild(row);
     msg = node('p', 'note', ''); sec.appendChild(msg);
-    if (has('postNote')) sec.appendChild(node('p', 'note', T('把此刻的画面带进一篇笔记，速度、落差和这座山会写在正文里，发之前都可以改。')));
-    if (fb) sec.appendChild(node('p', 'note', T('喜欢这座山，可以关注做它的人，新的版本会先在主页发。')));
+    if (has('postNote')) sec.appendChild(node('p', 'note', T("Takes the picture as it is now into a new note, with your speed, drop and this mountain in the text. You can change all of it before posting.")));
+    if (fb) sec.appendChild(node('p', 'note', T("If you like this mountain, follow the person who made it: new versions are posted there first.")));
     if (fb && has('getFollowStatus')) mt.getFollowStatus().then(r => { followSt = r && typeof r.follow_status === 'number' ? r.follow_status : followSt; paintFollow(fb); }, () => { });
   };
   function paintFollow(b) {
     if (!b) return;
     if (followSt === 2) { b.hidden = true; return; }          // (the author themself)
-    b.textContent = T(followSt === 1 ? '已关注作者' : '关注作者'); b.classList.toggle('on', followSt === 1);
+    b.textContent = T(followSt === 1 ? "Following the author" : "Follow the author"); b.classList.toggle('on', followSt === 1);
   }
   const tell = s => { if (msg) msg.textContent = T(s); };
 
@@ -159,38 +156,37 @@ const XHS = self.XHS = (() => {
   }
   function words() {
     const sp = typeof UI !== 'undefined' && UI.sp, run = sp && sp.run, seed = typeof Course !== 'undefined' ? Course.seed : 0;
-    const en = EN(), out = [];
-    out.push(en ? 'A run down a mountain in 雪迹 (Cold Smoke), a little game on 小红书.' : '在小红书小工具「雪迹」里滑了一趟。');
+    const out = ['A run down a mountain in Snowline, a mini app on Xiaohongshu.'];
     if (run && run.t > 10) {
       const f = [];
-      if (run.v > 1) f.push(en ? 'top speed ' + (run.v * 3.6).toFixed(0) + ' km/h' : '最快 ' + (run.v * 3.6).toFixed(0) + ' km/h');
-      if (run.drop > 1) f.push(en ? 'drop ' + Math.round(run.drop) + ' m' : '落差 ' + Math.round(run.drop) + ' 米');
-      if (run.air > 1) f.push(en ? 'longest flight ' + run.air.toFixed(1) + ' m' : '最远飞行 ' + run.air.toFixed(1) + ' 米');
+      if (run.v > 1) f.push('top speed ' + (run.v * 3.6).toFixed(0) + ' km/h');
+      if (run.drop > 1) f.push('drop ' + Math.round(run.drop) + ' m');
+      if (run.air > 1) f.push('longest flight ' + run.air.toFixed(1) + ' m');
       if (f.length) out.push(f.join(' · '));
     }
     const mtn = seed && typeof Course !== 'undefined' && typeof Course.mountainBySeed === 'function' && Course.mountainBySeed(seed);
-    const named = mtn ? (en ? mtn.en : mtn.zh) : '';
+    const named = mtn ? mtn.en : '';
     const daily = !named && seed && typeof UI !== 'undefined' && UI.dev && typeof App !== 'undefined' && App.isDaily && App.isDaily();
     if (named) out.push(named);
-    else if (daily) out.push(en ? 'Today\'s mountain, ' + App.dayLabel(App.today(), true) + ' (no. ' + seed + '): the same one for everyone today' : '今日之山 · ' + App.dayLabel() + '（第 ' + seed + ' 号山），今天大家滑的都是这一座');
-    else if (seed) out.push(en ? 'Mountain no. ' + seed : '第 ' + seed + ' 号山');
-    out.push(daily ? '#雪迹 #滑雪 #今日之山' : '#雪迹 #滑雪');
-    return { title: en ? '雪迹 · Cold Smoke' : '雪迹 · 一个人，一座山', content: out.join('\n') };
+    else if (daily) out.push('Today\'s mountain, ' + App.dayLabel() + ' (no. ' + seed + '): the same one for everyone today');
+    else if (seed) out.push('Mountain no. ' + seed);
+    out.push(daily ? "#Snowline #Skiing #TodaysMountain" : "#Snowline #Skiing");
+    return { title: 'Snowline', content: out.join('\n') };
   }
   let busy = false;
   async function note(b) {
-    if (busy) return; busy = true; b.disabled = true; tell('正在截图…');
+    if (busy) return; busy = true; b.disabled = true; tell("Taking the picture…");
     try { const f = await picture(); const w = words(); tell(''); await mt.postNote({ title: w.title, content: w.content, pageType: 'photo_publish', mediaInfo: { image_resources: [{ url: f }] } }); }
-    catch (e) { const c = code(e); console.warn('postNote', e && e.errMsg, c); tell(c === 20002 ? '' : '没能打开发笔记'); }
+    catch (e) { const c = code(e); console.warn('postNote', e && e.errMsg, c); tell(c === 20002 ? '' : "Could not open the note editor"); }
     busy = false; b.disabled = false;
   }
   async function photo(b) {
-    if (busy) return; busy = true; b.disabled = true; tell('正在截图…');
-    try { const f = await picture(); await mt.saveImageToPhotosAlbum({ filePath: f }); tell('已存到相册'); }
-    catch (e) { console.warn('saveImageToPhotosAlbum', e && e.errMsg, code(e)); tell('没能存到相册'); }
+    if (busy) return; busy = true; b.disabled = true; tell("Taking the picture…");
+    try { const f = await picture(); await mt.saveImageToPhotosAlbum({ filePath: f }); tell("Saved to photos"); }
+    catch (e) { console.warn('saveImageToPhotosAlbum', e && e.errMsg, code(e)); tell("Could not save to photos"); }
     busy = false; b.disabled = false;
   }
-  // (拍照, 19d_photo.js: a picture taken in the photo mode, straight into the phone's album)
+  // (Photo, 19d_photo.js: a picture taken in the photo mode, straight into the phone's album)
   X.saveShot = async function (url) {
     if (!has('writeTempFile') || !has('saveImageToPhotosAlbum')) return false;
     try { const r = await mt.writeTempFile({ data: url }); await mt.saveImageToPhotosAlbum({ filePath: r && r.filePath }); return true; }
@@ -198,8 +194,8 @@ const XHS = self.XHS = (() => {
   };
   async function follow(b) {
     if (busy || followSt === 1) return; busy = true;
-    try { const r = await mt.followAuthor(); followSt = r && typeof r.follow_status === 'number' ? r.follow_status : followSt; paintFollow(b); if (followSt === 1) tell('已关注，谢谢'); }
-    catch (e) { const c = code(e); if (c === 15404) tell('今天不能再提示关注了'); else if (c !== 20002 && c !== 10003) console.warn('followAuthor', e && e.errMsg, c); }
+    try { const r = await mt.followAuthor(); followSt = r && typeof r.follow_status === 'number' ? r.follow_status : followSt; paintFollow(b); if (followSt === 1) tell("Following. Thank you"); }
+    catch (e) { const c = code(e); if (c === 15404) tell("No more follow prompts today"); else if (c !== 20002 && c !== 10003) console.warn('followAuthor', e && e.errMsg, c); }
     busy = false;
   }
   return X;

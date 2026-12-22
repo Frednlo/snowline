@@ -9,7 +9,7 @@
 const BootCache = (() => {
   const C = { BUILD: '__BUILD_HASH__', rec: null, key: null, on: false, p: null, ms: 0 };
   if (self.CS_WORKER) return C;
-  Variants.def('bcache', '开机缓存', [['a', '每次重算'], ['b', '第二次读上次的']], 'b');
+  Variants.def('bcache', "Startup cache", [['a', "Rebuild every time"], ['b', "Reuse cached data"]], 'b');
   const NAME = 'cold-smoke-boot', STORE = 'b', ID = 'boot';
   let dbP = null;
   function db() {

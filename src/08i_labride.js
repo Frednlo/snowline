@@ -1,11 +1,11 @@
-// ---------------------------------------------------------------- 实验室人物: the skier and the rider moved by the human lab's motion (developer mode)
+// ---------------------------------------------------------------- Lab skier: the skier and the rider moved by the human lab's motion (developer mode)
 // The figure is the game's own (its clothes, gloves, boots, skis or board); every bone of it is set from the lab's skeleton (08h_labrig.js) posed
 // by the lab's motion (08g_human.js):
 //   - turning: Human.Turn, one whole turn as a function of its phase and amplitude, both read off the game's own lean (Human.Turn.track), in the
-//     style of one of the riders' motion sets (the owner picks it: 双板风格 / 单板风格);
+// style of one of the riders' motion sets (the owner picks it: Ski style / Snowboard style);
 //   - jumping: Human.Moves, one move from load to landing, its time run on the game's own jump: the wind-up while the jump key is held, the air
-//     stretched over the flight the game forecasts, the landing where the snow is met (the owner picks it: 双板跳的动作 / 单板跳的动作, or
-//     随机: one that fits the air, never the same twice running). On-snow tricks (butters, presses) and half turns that land backwards are
+// stretched over the flight the game forecasts, the landing where the snow is met (the owner picks it: Ski jumps / Snowboard jumps, or
+// Random: one that fits the air, never the same twice running). On-snow tricks (butters, presses) and half turns that land backwards are
 //     left out: those are not in the game.
 // Where the lab's frames are not solved yet (they are solved a few at a time, at most one per drawn frame) the game's own figure stands in.
 // The game's physics is untouched: the figure goes down the same line; the game's own tricks stand back while this is on.
@@ -14,21 +14,21 @@ const LabRide = (() => {
   const H = Human, K = Skier, T = H.Turn, MV = H.Moves;
   const PS = T.PRESETS || [], forG = gr => PS.filter(p => gr === 'board' ? p.gear === 'board' : p.gear !== 'board');
   const L5 = 'abcdefghijklmnop';
-  // (the skis' sets begin with the lab's own first set, 默认（第一版）; the board's with the lab's board keys as they stand)
+  // (the skis' sets begin with the lab's own first set, Default; the board's with the lab's board keys as they stand)
   const SKI = forG('ski').length ? forG('ski') : [null], BOARD = [null, ...forG('board')];
-  // (the 场景 panel's chips are short: a long name wrapped over several lines and ran into the next column, owner 2026-11-17 "这页都乱了".
+  // (the Scene panel's chips are short: a long name wrapped over several lines and ran into the next column, owner 2026-11-17.
   // A style keeps the first words of its description, a move the first word of its English name)
   const short = (t, n) => { t = t.replace(/[（(].*$/, '').trim(); return (t.length > n ? t.slice(0, n) : t).replace(/[、，,·\s]+$/, ''); };
-  const label = p => p ? short(p.name.replace(/^(双板|单板) · /, ''), 5) || '默认' : '默认';
+  const label = p => p ? short(p.name.replace(/^(Ski|Snowboard) · /, ''), 5) || "Default" : "Default";
   const mlabel = z => { const e = z.match(/^[A-Za-z][A-Za-z0-9]*/); return e ? e[0] : short(z, 7); };
   // (moves in the air only: no butters or presses, no half turns that land backwards)
   const AIR = gr => MV.LIB[gr].filter(m => !m.groundT && !(m.spin && Math.abs(m.spin) % 360 === 180));
   const MSKI = AIR('ski'), MBOARD = AIR('board');
-  Variants.def('rider', '实验室人物', [['a', '关'], ['b', '开']], 'a');      // (default off: the game keeps its own figure, which is the one 新求解器 drives and the owner playtested, 2026-11-18)
-  Variants.def('rski', '双板风格', SKI.map((p, i) => [L5[i], label(p)]), 'a');
-  Variants.def('rboard', '单板风格', BOARD.map((p, i) => [L5[i], label(p)]), 'a');
-  Variants.def('rtski', '双板跳的动作', [['a', '随机'], ...MSKI.map((m, i) => [L5[i + 1], mlabel(m.zh)])], 'a');
-  Variants.def('rtboard', '单板跳的动作', [['a', '随机'], ...MBOARD.map((m, i) => [L5[i + 1], mlabel(m.zh)])], 'a');
+  Variants.def('rider', "Lab skier", [['a', "Off"], ['b', "On"]], 'a');      // (default off: the game keeps its own figure, which is the one New solver drives and the owner playtested, 2026-11-18)
+  Variants.def('rski', "Ski style", SKI.map((p, i) => [L5[i], label(p)]), 'a');
+  Variants.def('rboard', "Snowboard style", BOARD.map((p, i) => [L5[i], label(p)]), 'a');
+  Variants.def('rtski', "Ski jumps", [['a', "Random"], ...MSKI.map((m, i) => [L5[i + 1], mlabel(m.zh)])], 'a');
+  Variants.def('rtboard', "Snowboard jumps", [['a', "Random"], ...MBOARD.map((m, i) => [L5[i + 1], mlabel(m.zh)])], 'a');
   // (developer mode only, as the board: without ?dev it is off, whatever an address or an earlier pick says)
   let dev = false; try { dev = !(self.COLD_SMOKE && self.COLD_SMOKE.noDev) && (/[?&]dev(=|&|$)/.test(location.search) || /\/dev\/?$/.test(location.pathname) || !!(self.COLD_SMOKE && self.COLD_SMOKE.dev)); } catch (e) { }
   if (!dev) Variants.val.rider = 'a';
@@ -51,7 +51,7 @@ const LabRide = (() => {
   // ---- the frames, solved a few at a time: jobs in order (the turn first, then the plain jump, then the chosen move, then the rest)
   const SETS = {}, jobs = [];
   function styleOf(gear) { const i = L5.indexOf(Variants.val[gear === 'board' ? 'rboard' : 'rski']), P = (gear === 'board' ? BOARD : SKI)[Math.max(0, i)] || null;
-    return { key: gear + ':' + (P ? P.name : '默认'), set: P ? merge(T.copy(T.SET0), T.copy(P)) : T.copy(T.SET0), speed: P && P.play && P.play.speed != null ? P.play.speed : 0.6 }; }
+    return { key: gear + ':' + (P ? P.name : "Default"), set: P ? merge(T.copy(T.SET0), T.copy(P)) : T.copy(T.SET0), speed: P && P.play && P.play.speed != null ? P.play.speed : 0.6 }; }
   function lazyJob(clip, n, done) { clip.frames = n; clip.budget = 1; let i = 0; return { step() { H.Motion.sample(sk, clip, clip.dur * i / n); if (++i >= n) { done(H.Motion.bakedFrames(sk, clip)); return true; } return false; } }; }
   function body(gear) {
     const s = styleOf(gear); if (SETS[s.key]) return SETS[s.key];
@@ -88,7 +88,7 @@ const LabRide = (() => {
       M.ready = true; }));
     return null;
   }
-  // what to solve next: the turn, the plain jump, the chosen move (or all of them for 随机)
+  // what to solve next: the turn, the plain jump, the chosen move (or all of them for Random)
   function plan(gear) { const S = body(gear); if (!S.ready) return;
     const first = gear === 'board' ? 'ollie' : 'pop'; move(gear, first);
     const v = Variants.val[gear === 'board' ? 'rtboard' : 'rtski'], i = L5.indexOf(v) - 1, list = MOVES(gear);
@@ -195,7 +195,7 @@ const LabRide = (() => {
     const sp = typeof Game !== 'undefined' && Game.s ? Game.s.speed || 0 : 99, rw = S.rest ? sm(3, 0.6, sp) * (1 - clamp(tr.amp, 0, 1)) : 0;
     // the double-pole stroke the game asks for at the start (Game.s.dp: reach, plant at 0.22, drive to 0.62, release, recover; 07_game.js gives
     // up to three from a standstill). The lab's figure had no stroke, so after the lab rider came in the start lost the push on the poles that
-    // the game's own skier had (owner 2026-11-17: "以前一开始…他的手都会蹬一下地…为什么现在没了"). Done here on the lab's own pose: from the
+    // the game's own skier had (owner 2026-11-17: ). Done here on the lab's own pose: from the
     // ready stance the arms reach forward, both tips go into the snow a little ahead of the boots, the trunk bows over them as the arms drive
     // down and back past the hips while the body slides past the tips, then let go and come round to the front again
     let dpw = 0; { const r = dpStroke(k, dt); k = r[0]; dpw = r[1]; }

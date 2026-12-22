@@ -114,15 +114,15 @@ const Spray = (() => {
   const P = { NP: 12288, NG: 49152, PF: 16, GF: 12, gain: 1, reach: 1.0, clots: 0.22, lens: 1.3, bump: 1.0, tear: 1.0, speck: 1.0, keyhole: 1.0, nearBlur: 0.75, shutter: true, streakMax: 0.06, crumb: 1.0, grainShutter: 4.0, face: 0, grainy: true, shadows: true, enabled: true, moonMix: 0, night: null, nt: 0, stats: { puffs: 0, grains: 0 } };
   // the owner's choice: how much the moon shows of the snow in the air by night (the headlamp's share is the same in both). a: thin and dark blue,
   // the lamp carries it; b: the moon lights the curtain too, silver-blue. (P.night: null = by the sun's height; a number holds it, for tests)
-  if (typeof Variants !== 'undefined') Variants.def('nspray', '夜间雪雾', [['a', '暗蓝头灯'], ['b', '月光亮些']], 'a');
+  if (typeof Variants !== 'undefined') Variants.def('nspray', "Spray at night", [['a', "Headlamp blue"], ['b', "Moonlit"]], 'a');
   // the owner's choice: how tall the curtain stands by the kind of snow. Real snow: a carve on groomed snow throws a low fan of 0.2-0.6 m that
   // is down within half a second; a slash in deep powder a wall of 1.5-3 m that hangs for seconds. a: tall everywhere (as it was);
   // b: as real snow has it; c: between (about a metre on packed snow, and it does not hang long)
-  if (typeof Variants !== 'undefined') Variants.def('curtain', '雪幕高度', [['a', '处处都高'], ['b', '按雪况'], ['c', '折中']], 'c');
+  if (typeof Variants !== 'undefined') Variants.def('curtain', "Spray height", [['a', "Tall"], ['b', "By the snow"], ['c', "Middle"]], 'c');
   // the owner's choice: what a fast turn throws. a: the soft cloud as it was (a bank of fog behind the skis at speed); b: as real snow has it
   // (on packed snow a low fan of sugar and crumbs that is down within the second, a thin veil over it; deep powder still a cloud);
   // c: between. P.oldK: 1 for a, 0 for b
-  if (typeof Variants !== 'undefined') Variants.def('spray', '扬雪', [['a', '雪雾（旧）'], ['b', '颗粒（真实）'], ['c', '折中']], 'a');
+  if (typeof Variants !== 'undefined') Variants.def('spray', "Snow spray", [['a', "Snow mist (legacy)"], ['b', "Snow particles"], ['c', "Middle"]], 'a');
   P.oldK = () => { const v = typeof Variants !== 'undefined' ? Variants.val.spray : 'b'; return v === 'a' ? 1 : v === 'c' ? 0.5 : 0; };
   // height (k) and how long the fine part hangs (l), from how soft the snow is (0 packed .. 1 deep powder)
   P.curtainK = function (powder) {
@@ -583,7 +583,7 @@ const Spray = (() => {
   // a fall (into a tree): the skis are stopped but the snow they were ploughing is not: the same two fans, thrown on the way the skier WAS going
   P.fall = function (t, p, n, power) { P.slapKind = 'fall'; try { P.slap(t, p, [was[0] * 0.6, was[1] * 0.6, was[2] * 0.6], n, power); } finally { P.slapKind = null; } };
   // a snowboarder's front hand trailed on the snow deep in a carve (08a_board.js, J.dragL): a thin rooster tail of fine snow kicked up behind the
-  // glove and a few grains, at a rate that goes with how deep the hand is in and how fast the rider goes (2026-11-22, the owner's 内手拖雪)
+  // glove and a few grains, at a rate that goes with how deep the hand is in and how fast the rider goes (2026-11-22, the owner's )
   P.handDrag = function (t, dt, p, v, k) {
     const sp = Math.hypot(v[0], v[1], v[2]); if (sp < 3 || k <= 0) return;
     const y = Course.height(p[0], p[2], 0.5) + 0.02, n = Math.min(6, Math.floor(k * sp * dt * 9 + rnd()));

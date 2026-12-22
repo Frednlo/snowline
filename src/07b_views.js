@@ -45,10 +45,10 @@
   // (and where the hands are carried in a tuck from the helmet, Variants 'fptuck': a low, under the line of sight; b up in front of the chin, as a racer holds them)
   const TUCKV = G.tuckVersions = { a: [-0.14, -0.03], b: [-0.09, 0.01] };
   const hasV = typeof Variants !== 'undefined';
-  if (hasV) { Variants.def('tips', '雪板尖机位', [['a', '贴板'], ['b', '大腿'], ['c', '头盔']], 'a'); Variants.def('fptuck', '俯冲手位', [['a', '压低'], ['b', '面前']], 'a'); }
+  if (hasV) { Variants.def('tips', "Ski-tips camera", [['a', "On the ski"], ['b', "Thigh"], ['c', "Helmet"]], 'a'); Variants.def('fptuck', "Hands in a tuck", [['a', "Low"], ['b', "In front"]], 'a'); }
   const tipV = () => TIPV[hasV && Variants.val.tips] || TIPV.a, tuckV = () => TUCKV[hasV && Variants.val.fptuck] || TUCKV.a;
   Object.assign(VD.tips, tipV()); VD.fp.armT = tuckV().slice();
-  G.views = [{ id: 'chase', name: '追尾' }, { id: 'fp', name: '第一人称' }, { id: 'tips', name: '雪板尖' }, { id: 'low', name: '贴雪' }, { id: 'high', name: '俯瞰' }, { id: 'left', name: '左侧' }, { id: 'right', name: '右侧' }, { id: 'front', name: '正面' }, { id: 'far', name: '远摄' }];
+  G.views = [{ id: 'chase', name: "Chase" }, { id: 'fp', name: "First person" }, { id: 'tips', name: "Ski tips" }, { id: 'low', name: "Low" }, { id: 'high', name: "Overhead" }, { id: 'left', name: "Left side" }, { id: 'right', name: "Right side" }, { id: 'front', name: "Front" }, { id: 'far', name: "Telephoto" }];
   G.view = 'chase';
 
   const wrap = a => a - TAU * Math.round(a / TAU);

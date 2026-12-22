@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- 拍照: the moment held dead still, and the lens in the player's own hands
+// ---------------------------------------------------------------- Photo: the moment held dead still, and the lens in the player's own hands
 // Asked by the owner (2026-11-15): from the pause menu, a photo mode. Everything stops where it is (the skier, the snow in the air, the
 // thrown spray, the weather, the clouds, the animals: nothing of the world steps, its clock App.t stands), the menu and every word on
 // screen go, and the player moves the lens freely round the scene, turns it, zooms, and takes the picture.
@@ -11,8 +11,8 @@
 //   keyboard + mouse   drag to look · W A S D / arrows to move · Q E down / up · Shift faster · wheel or - = to zoom · Z C tilt the horizon
 //                      · R back to where it started · H hide these words · Enter or P to take the picture · Esc back to the menu
 //   phone (landscape)  drag on the right to look · the stick on the left to move · ▲ ▼ up / down · two fingers to zoom · the round button
-//                      to take the picture; the picture is shown, 保存 puts it in the phone's photos (the system's share sheet), or press and
-//                      hold it. Inside 小红书 it goes straight to the album.
+// to take the picture; the picture is shown, puts it in the phone's photos (the system's share sheet), or press and
+// hold it. Inside Xiaohongshu mini app it goes straight to the album.
 const Photo = self.Photo = (() => {
   const P = { on: false, shots: 0 };
   const T = s => I18N.t(s);
@@ -152,7 +152,7 @@ const Photo = self.Photo = (() => {
     /*native{*/
     if (request === 'preview' && self.COLD_SMOKE?.previewGamePhoto) {
       try { await self.COLD_SMOKE.previewGamePhoto(); P.shots++; }
-      catch { if (saved === session) tell('没能拍下来'); }
+      catch { if (saved === session) tell("Could not take the picture"); }
       finally { busy = false; }
       return;
     }
@@ -169,20 +169,20 @@ const Photo = self.Photo = (() => {
       else /*}native*/{
         const v = document.getElementById('view'); cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; cv.getContext('2d').drawImage(v, 0, 0);
       }
-    } catch (e) { console.warn('photo', e); busy = false; if (saved === session) tell('没能拍下来'); return; }
+    } catch (e) { console.warn('photo', e); busy = false; if (saved === session) tell("Could not take the picture"); return; }
     if (saved !== session) { busy = false; return; }
     el.flash.classList.remove('on'); void el.flash.offsetWidth; el.flash.classList.add('on');
     P.shots++;
     const name = fileName();
-    if (typeof XHS !== 'undefined' && XHS.on && XHS.saveShot) {          // inside 小红书: straight into the album
+    if (typeof XHS !== 'undefined' && XHS.on && XHS.saveShot) {          // inside Xiaohongshu mini app: straight into the album
       url = cv.toDataURL('image/jpeg', 0.92);
-      XHS.saveShot(url).then(ok => tell(ok ? '已存到相册' : '没能存到相册'), () => tell('没能存到相册')).finally(() => { busy = false; });
+      XHS.saveShot(url).then(ok => tell(ok ? "Saved to photos" : "Could not save to photos"), () => tell("Could not save to photos")).finally(() => { busy = false; });
       return;
     }
     cv.toBlob(b => {
-      busy = false; if (saved !== session) return; if (!b) { tell('没能拍下来'); return; }
+      busy = false; if (saved !== session) return; if (!b) { tell("Could not take the picture"); return; }
       if (hand()) showShot(b, name);
-      else { download(b, name); tell('已保存', name); }
+      else { download(b, name); tell("Saved", name); }
     }, 'image/png');
   }
   const hand = () => !el.app.classList.contains('desk');
@@ -194,7 +194,7 @@ const Photo = self.Photo = (() => {
     const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
   }
-  // a phone: the picture is shown over the scene; 保存 hands it to the system (the share sheet: 存储图像 puts it in the photos), or it can be
+  // a phone: the picture is shown over the scene; hands it to the system (the share sheet: puts it in the photos), or it can be
   // pressed and held as any picture on a page. Without a share sheet the button downloads it
   let shot = null;
   function showShot(b, name) {
@@ -209,24 +209,24 @@ const Photo = self.Photo = (() => {
     if (!shot) return; const { b, name } = shot;
     /*native{*/
     if (App.gfx.sharePhoto) {
-      try { if (await App.gfx.sharePhoto(b, name)) { closeShot(); tell('已保存'); } }
-      catch (e) { console.warn('share', e); tell('没能拍下来'); }
+      try { if (await App.gfx.sharePhoto(b, name)) { closeShot(); tell("Saved"); } }
+      catch (e) { console.warn('share', e); tell("Could not take the picture"); }
       return;
     }
     /*}native*/
     try {
       const f = new File([b], name, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); closeShot(); tell('已保存'); return; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); closeShot(); tell("Saved"); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; console.warn('share', e); }
-    download(b, name); closeShot(); tell('已保存', name);
+    download(b, name); closeShot(); tell("Saved", name);
   }
   function tell(k, v) { el.tk.textContent = T(k); el.tv.textContent = v || ''; el.toast.classList.add('on'); toastT = 2.6; }
 
   // ---- the words and buttons over the scene: shown, or put away (H, or the button) for an empty frame to look through; a tap brings them back
   function showWords(on) { hideW = !on; el.root.classList.toggle('bare', hideW); }
   function hint() {
-    /*native{*/if (self.COLD_SMOKE?.spatial && P.pad) { el.hint.textContent = T('左摇杆移动 · 右摇杆取景 · X 拍摄 · B 返回'); return; }
-    /*}native*/el.hint.textContent = T(hand() ? '右边拖动转视角 · 左边摇杆移动 · 双指缩放' : '拖动鼠标转视角 · WASD 移动 · Q E 升降 · 滚轮缩放 · Z C 歪斜 · R 复位 · H 隐藏文字');
+    /*native{*/if (self.COLD_SMOKE?.spatial && P.pad) { el.hint.textContent = T("Left stick: move · Right stick: look · X: take photo · B: return"); return; }
+    /*}native*/el.hint.textContent = T(hand() ? "Drag on the right to look · stick on the left to move · pinch to zoom" : "Drag to look · WASD to move · Q E down / up · wheel to zoom · Z C tilt · R reset · H hide text");
   }
 
   // ---- the hands
@@ -303,7 +303,6 @@ const Photo = self.Photo = (() => {
     // (the page's own clicks, the title page's "the whole picture is the button", never hear a press in here)
     el.root.addEventListener('click', e => e.stopPropagation());
     el.root.addEventListener('touchmove', e => { if (!e.target.closest('#ph-card')) e.preventDefault(); }, { passive: false });
-    if (typeof I18N !== 'undefined' && I18N.on) I18N.on(() => { if (P.on) hint(); });
   }
   addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true);
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; vbtn = 0; stickOff(); ptr.clear(); pinch = null; });

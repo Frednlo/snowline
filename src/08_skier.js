@@ -29,13 +29,13 @@ const Skier = (() => {
   const B = { pelvis: 0, spine: 1, chest: 2, head: 3, uarmL: 4, farmL: 5, handL: 6, uarmR: 7, farmR: 8, handR: 9, thighL: 10, shinL: 11, footL: 12, thighR: 13, shinR: 14, footR: 15, poleL: 16, poleR: 17, kneeL: 18, kneeR: 19, elbowL: 20, elbowR: 21, seatL: 22, seatR: 23, shL: 24, shR: 25, neck: 26, tail: 27 };
   // a 1.76 m adult in ski boots on bindings (ankle joint 16 cm above the snow); grip = the middle of the fist, where the pole is held
   const LEN = { thigh: 0.43, shin: 0.43, uarm: 0.30, farm: 0.26, grip: 0.075, hipW: 0.09, hipD: 0.05, shW: 0.185, shD: 0.05, ankle: 0.16, spine: 0.25, chest: 0.25, neck: 0.085, head: 0.065, pole: 1.14, basket: 1.05 };
-  // (身体比例 b, owner 2026-11-23 playing the board "腿有点长" and "肩膀…不够放松": the hips stood at 54% of the height, real adults 50-53%, the
+  // (Body proportions b, owner 2026-11-23 playing the board and: the hips stood at 54% of the height, real adults 50-53%, the
   // trunk 3 cm short; the neck joint only 4 cm over the shoulder line, the shoulders shrugged. b: legs 3.5 cm shorter, boots and bindings 1.5 cm
   // lower, the trunk 2 cm longer, the shoulders 2 cm lower. Read once at load, before the body is built: switch it with the page's address)
-  // (c, owner 2026-11-26 "选单板时用腿短": the board rider gets b, the skier keeps a, and a switch of ride in the settings swaps the body at once:
+  // (c, owner 2026-11-26: the board rider gets b, the skier keeps a, and a switch of ride in the settings swaps the body at once:
   // LEN is put back, the bind pose, the mesh and the shader's marks each kept per proportion, so a second switch costs nothing)
   const LEN0 = Object.assign({}, LEN), PROPB = { thigh: 0.415, shin: 0.41, ankle: 0.145, spine: 0.27, shD: 0.07 };
-  if (typeof Variants !== 'undefined') Variants.def('prop', '身体比例', [['a', '原来'], ['b', '腿短、肩松'], ['c', '单板腿短、双板原来']], 'c');
+  if (typeof Variants !== 'undefined') Variants.def('prop', "Body proportions", [['a', "Original"], ['b', "Shorter legs, relaxed shoulders"], ['c', "Shorter snowboarder legs"]], 'c');
   const propV = () => { if (typeof Variants === 'undefined') return 'a'; const p = Variants.val.prop; return p === 'c' ? (Variants.val.ride === 'b' || Variants.val.body === 'c' ? 'b' : 'a') : p === 'b' ? 'b' : 'a'; };
   let gfx, vb, vb2, ib, count = 0, pipe, pipeShadow, boneTex;
   const boneData = new Float32Array(4 * 32 * 4);
@@ -84,7 +84,7 @@ const Skier = (() => {
   // a fist's frame at the grip: y up the pole, z toward the wrist (square to the pole), x = y cross z (out of the back of a right hand; the left
   // hand's glove is mirrored, so for both x is the body's right when the arms hang easy). With the forearm laid along the pole (a tuck: the shafts
   // under the arms) "toward the wrist" is lost: there the body's right (rt) takes over, so the backs of the hands stay turned out and never flip
-  // (k, 新求解器: in a tuck the shaft lies nearly along the forearm and the fist is rolled round it as a skier holds it, palms toward each other: the backs
+  // (k, New solver: in a tuck the shaft lies nearly along the forearm and the fist is rolled round it as a skier holds it, palms toward each other: the backs
   // of the hands out, whatever side of the shaft the wrist is on. Measured 2026-11-18: by the wrist alone both palms faced out through every tuck)
   function fistFrame(g, pd, wr, rt, k) {
     const y = v3.norm(v3.mul(pd, -1)), w = v3.sub(wr, g), wz = v3.sub(w, v3.mul(y, v3.dot(w, y))), c = v3.cross(y, wz);
@@ -137,7 +137,7 @@ const Skier = (() => {
   const DP_LOCUS = [[0, [0.255, 1.055, -0.56]], [0.30, [0.280, 0.905, -0.40]], [0.58, [0.300, 0.735, -0.18]], [0.82, [0.295, 0.645, 0.02]], [1, [0.285, 0.615, 0.16]]];
   // (given for the upright figure; `rl` tips it over sideways with the body, about the line between the skis)
   const tip = (x, y, z, rl) => { const cs = Math.cos(rl), sn = Math.sin(rl); return [x * cs + y * sn, -x * sn + y * cs, z]; };
-  // (新求解器: the same path, entered and left at the speed it is travelled at. As given, a path through its points starts and ends at rest: the hand
+  // (New solver: the same path, entered and left at the speed it is travelled at. As given, a path through its points starts and ends at rest: the hand
   // stood still at the plant for a frame and at the arm's full length for another. One more point beyond each end, the mirror of the one inside it)
   const DP_LOCUS2 = (() => { const L = DP_LOCUS.map((k, i) => [k[0], [k[1][0] + [0, 0, 0.008, 0.015, 0.01][i], k[1][1], k[1][2]]]), n = L.length - 1, mir = (a, b, t) => [t, a[1].map((x, i) => 2 * x - b[1][i])]; return [mir(L[0], L[1], -L[1][0])].concat(L, [mir(L[n], L[n - 1], 2 * L[n][0] - L[n - 1][0])]); })();
   // (...and a centimetre and a half wider where it passes the thigh and the hip: there the hand was inside the room it is owed from the leg, was pushed
@@ -150,7 +150,7 @@ const Skier = (() => {
     if (g(0) <= 0) return 0; if (g(1) >= 0) return 1 + Math.min(1, g(1) / 0.3);     // (> 1: the tip is out of reach behind: time to let go)
     let a = 0, b = 1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (g(m) > 0) a = m; else b = m; } return (a + b) / 2;
   }
-  // (新求解器: where, and how fast per unit of phase, the hand passes from one stroke's recovery into the next stroke's reach: a fifth of the way from its
+  // (New solver: where, and how fast per unit of phase, the hand passes from one stroke's recovery into the next stroke's reach: a fifth of the way from its
   // resting place n to the top of the reach, still going forward and up)
   const dpWrap = (n, side, rl, yo) => { const d = v3.sub(v3.add(dpLocus(0, side, rl, yo), [0, 0.16, -0.09]), n); return { W: v3.mad(n, d, 0.2), V: v3.mul(d, 5.5) }; };      // (the top of a usual reach: see hand)
   K.DP = DP;
@@ -167,7 +167,7 @@ const Skier = (() => {
     const id = sec.idle || null, ish = id ? id.sh : 0, ibr = id ? id.br : 0;
     // feet (ski frames): rolled onto their edges; the inside ski leads
     const fb = basis(0, 0, edge), lift = 0.05 * Math.abs(Math.sin(edge));
-    // (sec.gnd, 08j_solver.js, 新求解器: where the real snow is under each ski, given in the figure's own frame: [height, pitch] for the left and the right
+    // (sec.gnd, 08j_solver.js, New solver: where the real snow is under each ski, given in the figure's own frame: [height, pitch] for the left and the right
     // ski. The skis are laid on it; the body's height stays the physics' own, so the legs take up the difference)
     const gd = sec.gnd || null, gyL = gd ? gd[0] : 0, gpL = gd ? gd[1] : 0, gyR = gd ? gd[2] : 0, gpR = gd ? gd[3] : 0;
     const fbL = p.pitchL || p.rollL || gpL ? basis(0, -(p.pitchL || 0) - gpL, edge + (p.rollL || 0)) : fb, fbR = p.pitchR || p.rollR || gpR ? basis(0, -(p.pitchR || 0) - gpR, edge + (p.rollR || 0)) : fb;      // (rollL/R: one ski rolled on its own, as legs spread apart in the air)
@@ -187,11 +187,11 @@ const Skier = (() => {
     // (fore/aft, pose.fa: forward the hips go over the toes and the chest folds a little over them; back the hips sit behind the heels, lower)
     const faF = Math.max(p.fa || 0, 0), faA = Math.max(-(p.fa || 0), 0);
     let H = 1.085 - 0.38 * c - 0.06 * smooth(0.7, 1, c) - 0.11 * tuck - 0.05 * gM - 0.06 * faF - 0.085 * faA;
-    // (新求解器, owner 2026-11-18: wound up for a jump with the ring full the skier sat no lower than at the bottom of any compression, hips 0.63 m over
-    // the feet: "至少应该再…往下蹲". The wind-up (p.chg, the game's S.charge) takes the hips down CHG_H further, thighs to about level, the deepest a
+    // (New solver, owner 2026-11-18: wound up for a jump with the ring full the skier sat no lower than at the bottom of any compression, hips 0.63 m over
+    // the feet:. The wind-up (p.chg, the game's S.charge) takes the hips down CHG_H further, thighs to about level, the deepest a
     // skier loads a jump from; it is the figure's own, the physics' leg travel is as it was)
     const chgH = gd ? Math.min(CHG_H * sat(ez(sec, 'chg', sat(p.chg || 0), 14)) + LND_H * sat(p.lnd || 0), CHG_H) : 0; H -= chgH;      // (p.lnd: and a hard landing LND_H, see land b in 07_game.js)      // (eased: let go, the charge is gone in four frames, and the legs take the whole take-off to straighten)
-    if (gd && gd[4]) H += gd[4];      // (新求解器: the body carried higher over bumps the legs could not take, begun ahead of them: see lift in 08j_solver.js)
+    if (gd && gd[4]) H += gd[4];      // (New solver: the body carried higher over bumps the legs could not take, begun ahead of them: see lift in 08j_solver.js)
     // (p.reach, mo4 b: the legs reached out long for a landing. On legs that long the trunk's own rule stands it nearly upright, and the hips open to
     // 50 degrees where a skier touches down at 55 to 65: the chest is kept forward by a hand, as a skier meeting a landing has it)
     const hinge0 = 0.36 + 0.46 * cT + 0.70 * tuck - 0.14 * air * (1 - gM) + 0.42 * gM * (1 - tuck) + (dpw > 0 ? dpw * spl(DP_H, f) : 0) + (id ? id.up : 0) + 0.24 * faF + 0.08 * faA + 0.17 * (p.reach || 0) * (1 - tuck);
@@ -217,7 +217,7 @@ const Skier = (() => {
     // skis still move it, so bumps, landings and the shovels/tails control keep working)
     const L = sec.lab;
     if (L && L.w > 0) {
-      // (新求解器: the body's place is counted from where the feet stand by the physics, not from feet lifted by a bump: lifted with them, the whole body
+      // (New solver: the body's place is counted from where the feet stand by the physics, not from feet lifted by a bump: lifted with them, the whole body
       // rode up every bump the legs were there to take, half a metre in a mogul field)
       const am = v3.lerp(J.ankleL, J.ankleR, 0.5); if (gd) am[1] -= (Math.max(gyL, 0) + Math.max(gyR, 0)) / 2 - (gd[4] || 0);
       const lp = v3.add(am, v3.mul(L.pel, LabMo.LEG));
@@ -276,7 +276,7 @@ const Skier = (() => {
     // (tipL/R: the ski pitched up at the boot over and above all that, so that its shovel rides up out of the snow: powder, a hollow, a
     // mogul's face. Not the boot's to undo: in real snow the ski bends there, and the shin a few degrees more against the tongue reads the same)
     const tipUp = (b, a) => { if (!a) return b; const ce = Math.cos(-a), se = Math.sin(-a); return { X: b.X, Y: v3.sub(v3.mul(b.Y, ce), v3.mul(b.Z, se)), Z: v3.add(v3.mul(b.Z, ce), v3.mul(b.Y, se)) }; };
-    // (新求解器: the ski already lies on the snow it has under it, so the shovel is not tipped up as well: tipped by this rule after a landing, 26 degrees
+    // (New solver: the ski already lies on the snow it has under it, so the shovel is not tipped up as well: tipped by this rule after a landing, 26 degrees
     // about the boot, the tail went 43 cm under the snow, measured 2026-11-18)
     if (!gd) { fbl = tipUp(fbl, p.tipL || 0); fbr = tipUp(fbr, p.tipR || 0); }
     J.footL = v3.mad(J.ankleL, fbl.Y, -LEN.ankle); J.footR = v3.mad(J.ankleR, fbr.Y, -LEN.ankle);
@@ -294,7 +294,7 @@ const Skier = (() => {
     // either way, and the trunk swung from side to side over the bumps)
     const MO3 = typeof Variants !== 'undefined' && Variants.val.mo3 === 'b';
     if (L && L.w > 0) { const wq = MO3 ? L.w * (1 - 0.8 * (p.quiet || 0)) : L.w; t1 = LabMo.mixB(t1, L.t1, wq); t2 = LabMo.mixB(t2, L.t2, wq);
-      // (新求解器: the lab's trunk took the game's whole twist away with it, and with that the throw of a spin: Mac round 21, the shoulders stood
+      // (New solver: the lab's trunk took the game's whole twist away with it, and with that the throw of a spin: Mac round 21, the shoulders stood
       // square while a 360 was wound up, and the hips went first. What the game adds for a trick (p.sepQ, p.hdQ: the wind-up, the throw, the
       // head looking round) is put back on top, shoulders more than hips, head most)
       if (sec.gnd && p.sepQ) { t1 = yawB(t1, 0.7 * p.sepQ * wq); t2 = yawB(t2, p.sepQ * wq); } }
@@ -312,7 +312,7 @@ const Skier = (() => {
     // body shapes the hands and the poles have to stay out of
     const caps = [[hipL, J.kneeL, 0.115, 0.095], [hipR, J.kneeR, 0.115, 0.095], [J.kneeL, J.ankleL, 0.09, 0.085], [J.kneeR, J.ankleR, 0.09, 0.085], [v3.add(v3.mad(hipL, pb.Z, 0.03), v3.mul(pb.X, 0.035)), v3.add(v3.mad(hipR, pb.Z, 0.03), v3.mul(pb.X, -0.035)), 0.15, 0.15],
       [pel, J.chest, 0.155, 0.165], [J.chest, v3.mad(J.neck, t2.Y, -0.07), 0.165, 0.15], [v3.add(v3.mad(J.chest, t2.Z, 0.19), v3.mul(t2.Y, -0.16)), v3.add(v3.mad(J.chest, t2.Z, 0.18), v3.mul(t2.Y, 0.12)), 0.115, 0.10], [J.head, J.head, 0.135, 0.135]];
-    // (新求解器: the same shapes as one smooth surface: where two of them meet the corner is round, so how far a point is from the body is one number
+    // (New solver: the same shapes as one smooth surface: where two of them meet the corner is round, so how far a point is from the body is one number
     // that changes evenly, and so does the way out. An elbow sliding along a thigh onto the shin is turned evenly, not thrown from one to the other)
     const bodyD = (q, n) => { let m = 1e9; for (let i = 0; i < (n || caps.length); i++) { const cp = caps[i], a = cp[0], b = cp[1], ab = v3.sub(b, a), l2 = v3.dot(ab, ab), t = l2 > 1e-9 ? sat(v3.dot(v3.sub(q, a), ab) / l2) : 0;
       m = smin(m, v3.len(v3.sub(q, v3.mad(a, ab, t))) - lerp(cp[2], cp[3], t), 0.03); } return m; };
@@ -333,7 +333,7 @@ const Skier = (() => {
     // (when the stroke lets go of the snow: at its time, or, with a tip that either hand can no longer reach, at the step before this one)
     let dpRel = dpd ? dpd.rel : DP.REL, dpOut = false;
     if (dpw > 0 && dpd && dpd.T && dpd.g && f >= DP.PLANT && f < dpRel) for (let k = 0; k < 2; k++) if (dpSolveU([dpd.T[k * 2], DP.TIPY, dpd.T[k * 2 + 1]], k ? 1 : -1, lean, dpy, PL) > 1) { dpRel = dpd.gf; dpOut = true; }
-    // (新求解器: ...and before the arm is at its full length, if the hand is still going away from the shoulder: two frames of that speed short of it,
+    // (New solver:...and before the arm is at its full length, if the hand is still going away from the shoulder: two frames of that speed short of it,
     // which is the room it takes to lose that speed over four frames and not in one. Measured 2026-11-18, second stroke of a start at 5 m/s: the hand
     // met the end of its arm going out at 7 cm a frame)
     if (sec.gnd && dpw > 0 && dpd && dpd.T && dpd.g && dpd.v && f >= DP.PLANT && f < dpRel && sec.pfDt > 0) for (let k = 0; k < 2; k++) { const sd = k ? 1 : -1, shk = k ? J.shR : J.shL;
@@ -363,7 +363,7 @@ const Skier = (() => {
       if (air > 0) d = nlerp(d, v3.norm([side * 0.34, -0.22, 0.92]), air * 0.8);
       // tuck: clamped under the arm, the shaft runs back past the outside of the hip and rises to end behind and above the seat
       // (wide enough of the hip to clear the jacket, whose hem stands out past the hip's own shape: 0.30 put the shaft through it)
-      // (新求解器: the owner, 2026-11-17: "握是收到两个腋窝之间，胳膊夹住杖出去". The shaft runs from the fist back through the armpit (7 cm under the shoulder
+      // (New solver: the owner, 2026-11-17:. The shaft runs from the fist back through the armpit (7 cm under the shoulder
       // joint, 3 cm in from it), held there by the upper arm, and ends behind and above the hips)
       const pit = v3.add(sh, fr(t2, side * 0.01, -0.07, 0)), tkw0 = smooth(0.15, 0.6, tuck);
       // (...and only as the fist itself comes in between the shoulders: tkIn, how far in it is. A point just outside the ribs is aimed at, so the shaft lies
@@ -404,7 +404,7 @@ const Skier = (() => {
         if (f < DP.PLANT) {
           // reach: hands swing forward and up, the tips swing forward low over the snow to where they will go in
           g2 = spl([[0, nT], [0.11, tip(side * 0.25, 1.33 + dpy, -0.49, lean)], [DP.PLANT, C0], [0.34, dpLocus(0.3, side, lean, dpy)]], f);
-          // (新求解器: one path through the whole stroke, meeting what comes before and after it at the same place and the same speed.
+          // (New solver: one path through the whole stroke, meeting what comes before and after it at the same place and the same speed.
           // - a stroke that follows another does not start from the resting hand: the recovery before it never went there, it came on
           //   forward and up through dpW at dpV, and the reach goes on from there (measured 2026-11-18: the hand came back to rest for one
           //   frame between strokes and left again at 6 cm a frame);
@@ -423,17 +423,17 @@ const Skier = (() => {
             if (f < A) { const q = f / A; g2 = v3.mad(g2, wp.V, c * A * q * (1 - q) * (1 - q)); }
             else { const q = (f - A) / hh; g2 = v3.mad(g2, v3.sub(vA, v1), hh * q * q * (q - 1)); } }
           const s = smooth(0, DP.PLANT, f), n0 = v3.mad(nT, nD, PL), tp = v3.lerp(n0, T0, s); tp[1] += 0.10 * Math.sin(PI * s) * (1 - s * 0.3);
-          // (新求解器: and the tip comes to the snow standing still over it, which, seen from a body going forward, is going backward as fast as the body
+          // (New solver: and the tip comes to the snow standing still over it, which, seen from a body going forward, is going backward as fast as the body
           // goes: swung a little further ahead on the way and brought back. Come to rest beside the skier and then held by the snow, the pole
           // turned 2.5 degrees more in that frame than in the one before)
           if (sec.gnd) { const q = f / DP.PLANT; tp[2] += Math.max(sec.vb || 0, 0) * DP.T * DP.PLANT * q * q * (q - 1); }
           d2 = v3.norm(v3.sub(tp, g2)); if (f > DP.PLANT - 0.03) { planted = smooth(DP.PLANT - 0.03, DP.PLANT, f); tipT = T0; }
-          if (sec.gnd) low = smooth(DP.PLANT - 0.10, DP.PLANT, f);      // (新求解器: the tip is let down to the snow over the last six frames of its way there. Kept 3.5 cm above it until the last two, as any pole not being planted is, it dropped in at 2.5 degrees of pole a frame)
+          if (sec.gnd) low = smooth(DP.PLANT - 0.10, DP.PLANT, f);      // (New solver: the tip is let down to the snow over the last six frames of its way there. Kept 3.5 cm above it until the last two, as any pole not being planted is, it dropped in at 2.5 degrees of pole a frame)
         } else {
           // the tip stays where it went in (the snow holds it: its place is tracked in the world, or assumed from a usual gliding speed when
           // there is no history) and the hand rides the shaft down and back as the body goes past; then the pole is let go to trail
           const rel = dpRel, held = f < rel;
-          const T = dpd && dpd.T ? [dpd.T[k * 2], DP.TIPY, dpd.T[k * 2 + 1]] : [T0[0], T0[1], T0[2] + (sec.gnd ? Math.max(sec.vb || 0, 0) : DP.V) * DP.T * (Math.min(f, rel) - DP.PLANT)];      // (新求解器: at the speed the body is really going, not a usual one: the frame the tip went in, the hand was a centimetre off where the next frame found it)
+          const T = dpd && dpd.T ? [dpd.T[k * 2], DP.TIPY, dpd.T[k * 2 + 1]] : [T0[0], T0[1], T0[2] + (sec.gnd ? Math.max(sec.vb || 0, 0) : DP.V) * DP.T * (Math.min(f, rel) - DP.PLANT)];      // (New solver: at the speed the body is really going, not a usual one: the frame the tip went in, the hand was a centimetre off where the next frame found it)
           const raw = dpSolveU(T, side, lean, dpy, PL), u = dpd && !held ? dpd.u[k] : Math.min(raw, 1), gu = dpLocus(u, side, lean, dpy), du = v3.norm(v3.sub(T, gu));
           Tm = T; uo = u; ur = raw;
           if (held) { g2 = gu; d2 = du; planted = 1; tipT = T; }
@@ -446,7 +446,7 @@ const Skier = (() => {
             let vel;      // (how fast the hand was going when it let go, per unit of phase)
             if (dpd && dpd.v) vel = [dpd.v[k * 3], dpd.v[k * 3 + 1], dpd.v[k * 3 + 2]];
             else { const e = 0.02, Tb = [T[0], T[1], T[2] - DP.V * DP.T * e]; vel = v3.mul(v3.sub(gu, dpLocus(Math.min(dpSolveU(Tb, side, lean, dpy, PL), 1), side, lean, dpy)), 1 / e); }
-            // (新求解器: let go, the hand goes on the way it was going, on the end of its arm: round the shoulder, back and up behind the hip, slowing
+            // (New solver: let go, the hand goes on the way it was going, on the end of its arm: round the shoulder, back and up behind the hip, slowing
             // evenly to its turn, so the faster the stroke the further behind it swings; then it comes forward, and on into the next reach if there
             // is one (dpW), or to rest. Before, the hand was sent to one place behind the hip however fast it was going: at 5 m/s it went from
             // 4 cm a frame down to 2 cm a frame up in two frames)
@@ -493,10 +493,10 @@ const Skier = (() => {
         if (hq) { if (hq.hn !== sec.pfN) { hq.hp = hq.ho; hq.hn = sec.pfN; } const r = v3.sub(t, sh), wv = (1 - planted) * (1 - dpw);
           if (hq.hp && sec.pfDt > 0 && wv > 0) t = v3.add(sh, v3.lerp(r, v3.lerp(hq.hp, r, 1 - Math.exp(-sec.pfDt / 0.04)), wv)); hq.ho = v3.sub(t, sh); } }
       let slip = 0; const tb = t;
-      // (新求解器: held on a planted pole the hand is kept a pole's length from the tip, whatever body and reach had done to it: hk, how far that moved it.
+      // (New solver: held on a planted pole the hand is kept a pole's length from the tip, whatever body and reach had done to it: hk, how far that moved it.
       // Let go, it is not dropped in a frame: the recovery starts with it and lets it go over its first part. Measured 2026-11-18: 4 cm in the frame of release)
       if (relH) t = v3.add(t, relH);
-      // (新求解器: 0.999. Eased in, the stroke's weight ends at 0.99999998 and never at 1: none of this was ever done in a stroke)
+      // (New solver: 0.999. Eased in, the stroke's weight ends at 0.99999998 and never at 1: none of this was ever done in a stroke)
       if (planted >= (sec.gnd ? 0.999 : 1) && tipT) { const dv = v3.sub(t, tipT), l = v3.len(dv), k = 1 - smooth(0.02, 0.03, Math.abs(l - PL)); t = v3.lerp(t, v3.mad(tipT, dv, PL / l), k);
         const ds = v3.sub(t, sh), ls = v3.len(ds); if (ls > reach) t = v3.mad(sh, ds, reach / ls); slip = Math.abs(v3.len(v3.sub(t, tipT)) - PL); if (dpw > 0) hk = v3.sub(t, tb); }
       // elbows hang: down and a little out and back, never winged out sideways
@@ -505,13 +505,13 @@ const Skier = (() => {
       // (in a double-pole stroke the hand goes back past the hip and comes forward again under the shoulder. "Down" is square to an arm that points
       // back, so the elbow swung round under it within three frames, and round again on the way forward: there the elbow stays above and behind the arm,
       // where the drive left it. kb: how far the hand of a stroke is behind its shoulder)
-      // (新求解器: ...and it goes there over more of the way: begun a little before the hand is under the shoulder and done further behind it. Over
+      // (New solver:...and it goes there over more of the way: begun a little before the hand is under the shoulder and done further behind it. Over
       // the 0.45 alone, a hand going back fast took the elbow round in two frames, 4 cm a frame)
       const kb = dpw > 0 ? dpw * (sec.gnd ? smooth(-0.3, 0.8, v3.dot(ax, hl.Z)) : smooth(0, 0.45, v3.dot(ax, hl.Z))) : 0;
       const ep = v3.add(v3.add(sq(kb > 0 ? fr(hl, side * lerp(0.25, 0.08, kb), lerp(-1, 1, kb), 0.25) : fr(hl, side * 0.25, -1, 0.25), 1), sq(fr(hl, 0, 0, 1), 0.35)), sq(fr(hl, side, 0, 0.2), lerp(0.15, 0.10, tuck)));
       let e = ik2(sh, t, LEN.uarm, LEN.farm + LEN.grip, ep);
       if (sec.gnd) {
-        // (新求解器: shoulder and fist given, the elbow lies on a circle. It starts where it hangs by itself and is turned along the circle, once, to the
+        // (New solver: shoulder and fist given, the elbow lies on a circle. It starts where it hangs by itself and is turned along the circle, once, to the
         // clearance it is owed: nothing if it is clear by 4 cm, 2 cm kept if it is touching, evenly between)
         const cc = v3.mad(sh, ax, v3.dot(v3.sub(e, sh), ax)), u0 = v3.sub(e, cc), rho = v3.len(u0);
         if (rho > 1e-4) { const u = v3.mul(u0, 1 / rho), w = v3.cross(ax, u), at = th => v3.add(cc, v3.add(v3.mul(u, rho * Math.cos(th)), v3.mul(w, rho * Math.sin(th)))), G = th => { const q = at(th); return smin(bodyD(q, 7) - 0.055, bodyD(v3.lerp(q, t, 0.45), 7) - 0.05, 0.02); };      // (the elbow, and the forearm a little below it)
@@ -537,7 +537,7 @@ const Skier = (() => {
         if (sg < 0) for (const q of [fr(hl, side * 0.40, 0.25, 0.88), fr(hl, side * 0.30, 0.60, 0.74), [0, 0.86, 0.5]]) { const qn = v3.norm(q), qg = shaftGap(t, qn); if (qg > sg) { safe = qn; sg = qg; } if (sg >= 0) break; }
         for (let i = 1; i <= N; i++) if (shaftGap(t, nlerp(d, safe, i / N)) >= 0) { b1 = i / N; b0 = (i - 1) / N; break; }
         for (let i = 0; i < 7 && b1 > b0; i++) { const m = (b0 + b1) / 2; if (shaftGap(t, nlerp(d, safe, m)) >= 0) b1 = m; else b0 = m; }
-        d = nlerp(d, safe, b1 * (1 - planted) * (sec.gnd ? 1 - tkw : 1));      // (新求解器: not in a tuck, where the shaft lies against the ribs under the arm by design)
+        d = nlerp(d, safe, b1 * (1 - planted) * (sec.gnd ? 1 - tkw : 1));      // (New solver: not in a tuck, where the shaft lies against the ribs under the arm by design)
       }
       // (what the pole does is worked out afresh each frame from many rules (the swing to the plant, clear of the legs, clear of the body, trailing),
       // and where one of them takes over from another the shaft could swing round in a single frame: a twitch of the pole the eye catches at once.
@@ -546,7 +546,7 @@ const Skier = (() => {
       if (tuck > 0 && sec.gnd) { tkw = tkw0 * tkIn(t); d = nlerp(d, v3.norm(v3.sub(pit, t)), tkw * (1 - planted) * (1 - g)); }      // (from where the fist ended up)
       const pf = sec.pf ? sec.pf[side < 0 ? 0 : 1] : null;
       if (pf) { if (pf.n !== sec.pfN) { pf.p = pf.o; pf.n = sec.pfN; } if (pf.p && sec.pfDt > 0 && planted < 1) d = slerp(pf.p, d, lerp(1 - Math.exp(-sec.pfDt / 0.05), 1, planted)); pf.o = d; }
-      // (新求解器: and outside its own ski: the basket trails at least 15 cm clear of the ski's edge, measured across the ski as it lies on the snow. With the
+      // (New solver: and outside its own ski: the basket trails at least 15 cm clear of the ski's edge, measured across the ski as it lies on the snow. With the
       // legs laid over in a turn the outside ski runs far out from under the body, and a pole that only kept clear of the leg trailed across its tail)
       if (sec.gnd && planted < 1 && g < 1 && tuck < 1) { const ft = side < 0 ? J.footL : J.footR, bX = (side < 0 ? fbL : fbR).X, xl = Math.hypot(bX[0], bX[2]) || 1, xh = [bX[0] / xl, 0, bX[2] / xl], tp = v3.mad(t, d, PL), o = side * v3.dot(v3.sub(tp, ft), xh);
         d = nlerp(d, v3.norm(v3.sub(v3.mad(tp, xh, side * (-smin(-o, -0.21, 0.06) - o)), t)), (1 - planted) * (1 - g) * (1 - tuck) * (1 - air)); }
@@ -566,7 +566,7 @@ const Skier = (() => {
     // direction: the shaft went through the thigh in four on-snow frames of ten)
     const MO2 = typeof Variants !== 'undefined' && Variants.val.mo2 === 'b';
     if (L && L.w > 0) for (let k = 0; k < 2; k++) { const sd = k ? 'R' : 'L', h = k ? hR : hL, side = k ? 1 : -1;
-      const wa = ez(sec, 'wa' + k, L.w * (1 - Math.max(sat((k ? p.plantR : p.plantL) * 1.5 || 0), sat(h.planted * 2))) * (1 - dpw) * (sec.gnd ? 1 - smooth(0, 0.3, tuck) : 1), 18); if (!(wa > 1e-4)) continue;      // (新求解器: nor in a tuck: there the fists and the shafts have their one place, hand()'s, and a second pair of arms mixed in held them out of it through the whole way down)      // (handed over eased, never in a frame)
+      const wa = ez(sec, 'wa' + k, L.w * (1 - Math.max(sat((k ? p.plantR : p.plantL) * 1.5 || 0), sat(h.planted * 2))) * (1 - dpw) * (sec.gnd ? 1 - smooth(0, 0.3, tuck) : 1), 18); if (!(wa > 1e-4)) continue;      // (New solver: nor in a tuck: there the fists and the shafts have their one place, hand's, and a second pair of arms mixed in held them out of it through the whole way down) // (handed over eased, never in a frame)
       const sh = J['sh' + sd], le = v3.mad(sh, L.ua[k], LEN.uarm); let lg = pushOut(v3.mad(le, L.fa[k], LEN.farm + LEN.grip), 0.045, side);
       if (MO2) { const hpS = k ? hipR : hipL, anS = k ? J.ankleR : J.ankleL, lgV = v3.sub(hpS, anS), nlq = v3.norm([side * lgV[1], -side * lgV[0], 0]), oq = v3.dot(v3.sub(lg, anS), nlq); lg = v3.mad(lg, nlq, -smin(-oq, -0.17, 0.06) - oq); }
       const e = v3.mad(sh, v3.norm(v3.sub(v3.lerp(J['elbow' + sd], le, wa), sh)), LEN.uarm), g = v3.mad(e, v3.norm(v3.sub(v3.lerp(J['grip' + sd], lg, wa), e)), LEN.farm + LEN.grip);
@@ -575,7 +575,7 @@ const Skier = (() => {
       // (tried 2026-11-18: the shaft carried with the hand on hand()'s own line (d = h.d) took the corner at edge changes away (4.6 -> under 4
       // deg/frame^2), and put the shaft through the legs and the basket onto its own ski's tail: Mac round 21, pole x leg 106 -> 824 frames,
       // pole x ski 0 -> 61. Not kept: the tip aimed at stays the one hand() cleared of leg and ski)
-      let d = (MO2 || sec.gnd) && h.planted < 1 ? v3.norm(v3.sub(v3.mad(g0, h.d, PL), g)) : h.d; if (sec.gnd) { const ty = g[1] + d[1] * PL, ty2 = -smin(-ty, -0.03, 0.06);      // (新求解器: the tip is eased onto its 3 cm over the snow, not stopped there: where it came down onto the limit and left it again the shaft turned a corner, a jolt at every edge change)
+      let d = (MO2 || sec.gnd) && h.planted < 1 ? v3.norm(v3.sub(v3.mad(g0, h.d, PL), g)) : h.d; if (sec.gnd) { const ty = g[1] + d[1] * PL, ty2 = -smin(-ty, -0.03, 0.06);      // (New solver: the tip is eased onto its 3 cm over the snow, not stopped there: where it came down onto the limit and left it again the shaft turned a corner, a jolt at every edge change)
         if (ty2 > ty + 1e-5) { const hz = Math.hypot(d[0], d[2]) || 1, dy = clamp((ty2 - g[1]) / PL, -1, 1), k2 = Math.sqrt(1 - dy * dy) / hz; d = [d[0] * k2, dy, d[2] * k2]; } }
       else if (g[1] + d[1] * PL < 0.03) { const hz = Math.hypot(d[0], d[2]) || 1, dy = clamp((0.03 - g[1]) / PL, -1, 1), k2 = Math.sqrt(1 - dy * dy) / hz; d = [d[0] * k2, dy, d[2] * k2]; }
       h.d = d; J['poleD' + sd] = d; }
@@ -1011,7 +1011,7 @@ const Skier = (() => {
   // loose ski clothes. Each is built when first asked for and kept: K.meshes[id]; K.mesh is the one drawn now)
   K.meshes = {};
   // (and a snowboard instead of skis and poles, Variants 'ride' b: 08a_board.js hands over the board, K.boardPart, built in the left foot's frame)
-  const rideV = () => K.boardPart && K.boardOn() ? (K.alp && K.alp() ? 'SA' : 'S') : '';      // ('SA': 单板风格 b, the bindings turned forward, so the board hangs on the left foot at another angle)
+  const rideV = () => K.boardPart && K.boardOn() ? (K.alp && K.alp() ? 'SA' : 'S') : '';      // ('SA': Snowboard style b, the bindings turned forward, so the board hangs on the left foot at another angle)
   // (and the glove: 'H' = the fine glove closed round the grip, Variants 'hand' b; Tripo mesh already has sculpted gloves built in)
   const handV = (v, rd) => (v || bodyV()) === 'b' && Variants.val.hand === 'b' && typeof Fpv !== 'undefined' && Fpv.gloveSD ? 'H' : '';
   const bindMeshCache = {};
@@ -1200,7 +1200,7 @@ fn hdBuff(p: vec3f) -> f32 { return skMin(skMin(skEll(p, ${E3(H.face, 0)}, ${E3(
     return P;
   }
   function initGhost(buffers) {
-    // (残影, 92_rings.js 穿圈拖影: the body again as it was a moment ago, from a copy of the bones taken then: see-through, brighter at the
+    // (, 92_rings.js Ring pass trail: the body again as it was a moment ago, from a copy of the bones taken then: see-through, brighter at the
     // rim where the body turns away from the lens, the way a figure left on a long exposure is thin in the middle and holds its outline)
     for (let i = 0; i < GN; i++) gTex.push(gfx.texture({ w: 4, h: 32, format: 'rgba32f', filter: 'nearest' }));
     gPipe = gfx.pipeline({
@@ -1298,13 +1298,13 @@ fn hdBuff(p: vec3f) -> f32 { return skMin(skMin(skEll(p, ${E3(H.face, 0)}, ${E3(
   // of the clock on the wall, not the game's (the choice is made in a panel, also with the game stopped); after a pause in the drawing it is simply there.
   // (the third number: how freely the hem moves: the heavy cloth of c moves less)
   const CLOTH = { a: [0, 0, 0], b: [1, 1, 1], c: [1.7, 1, 0.7] }, clo = { p: [0, 0, 0, 0], q: [0, 0, 1, 1], h: 1, t: -1 }, HEMP = [0, 0.08, 0.05];
-  Variants.def('body', '人物模型', [['a', '原来'], ['b', '新的'], ['c', 'Tripo 精模']], 'c');
-  Variants.def('cloth', '衣服', [['a', '平整'], ['b', '自然'], ['c', '厚实']], 'b');
+  Variants.def('body', "Skier model", [['a', "Original"], ['b', "New"], ['c', "Detailed Tripo model"]], 'c');
+  Variants.def('cloth', "Clothing", [['a', "Smooth"], ['b', "Natural"], ['c', "Thick"]], 'b');
   // (the glove: a = the squarish fist of the body's own mesh; b = a glove with fingers closed round the grip, see gloveMesh)
-  Variants.def('hand', '手套', [['a', '原来'], ['b', '手指握杖']], 'b');
+  Variants.def('hand', "Gloves", [['a', "Original"], ['b', "Fingers around poles"]], 'b');
   // (and the clothes' finer details, as real ski clothes are made: stitching beside the seams, a cargo pocket on the thigh, scuff guards inside the
   // ankles, zip pulls and hem toggles, a dusting of snow on what faces up, boots with buckles and a power strap: see SKIER_FS, kit)
-  Variants.def('kit', '衣服细节', [['a', '原来'], ['b', '更细']], 'b');
+  Variants.def('kit', "Clothing detail", [['a', "Original"], ['b', "More detail"]], 'b');
   function cloth(J) {
     const bd = (a, b, c) => sat(0.8 * (1 - v3.dot(v3.norm(v3.sub(b, a)), v3.norm(v3.sub(c, b))))), up = v3.norm(v3.sub(J.chest, J.pelvis)), hf = (h, k) => sat(0.5 + 0.5 * v3.dot(up, v3.norm(v3.sub(k, h))));
     clo.p = [bd(J.shL, J.elbowL, J.gripL), bd(J.shR, J.elbowR, J.gripR), bd(J.hipL, J.kneeL, J.ankleL), bd(J.hipR, J.kneeR, J.ankleR)];
@@ -1326,8 +1326,8 @@ fn hdBuff(p: vec3f) -> f32 { return skMin(skMin(skEll(p, ${E3(H.face, 0)}, ${E3(
   }
   K.update = function (root, pose, origin) {
     // (a run held by the menu (Game.mode 'hold'): the figure holds too. App.t still runs while the menu is open, and every clock in the solve
-    // (the board's arm swing, the eases, standing at ease) went on, the arms turning about on a paused screen, owner 2026-11-24 "我暂停的时候，它
-    //还在乱转". Held, the last solved pose is only placed again (the camera may move), and the clock is carried along so nothing jumps on resume)
+    // (the board's arm swing, the eases, standing at ease) went on, the arms turning about on a paused screen, owner 2026-11-24 ",
+    // ". Held, the last solved pose is only placed again (the camera may move), and the clock is carried along so nothing jumps on resume)
     if (typeof Game !== 'undefined' && Game.mode === 'hold' && st.lastS && st.root === root && v3.len(v3.sub(root.pos, st.pos)) < 0.05) {
       st.t = typeof App !== 'undefined' && App.t === App.t ? App.t : st.t; const s = st.lastS;
       const Y = v3.norm(root.nrm), Z0 = v3.mul(root.fwd, -1), X = v3.norm(v3.cross(Y, Z0)), Z = v3.cross(X, Y);
@@ -1387,11 +1387,11 @@ fn hdBuff(p: vec3f) -> f32 { return skMin(skMin(skEll(p, ${E3(H.face, 0)}, ${E3(
     // (the lab's turns: which posture, how much of it; null = the game's own figure)
     sec.lab = typeof LabMo !== 'undefined' && !K.boardOn() ? LabMo.step(cur, sec, cut ? 0 : dt, st.hm.v ? v3.len(st.hm.v) : 0, cut ? 0 : sec.latA || 0) : null;
     sec.labB = typeof LabMo !== 'undefined' && K.boardOn() ? LabMo.stepB(cur, sec, cut ? 0 : dt) : null;
-    // (实验室人物, developer mode: the lab's skeleton and motion set every bone, 08i_labride.js; until its frames are solved the game's own stand in)
+    // (Lab skier, developer mode: the lab's skeleton and motion set every bone, 08i_labride.js; until its frames are solved the game's own stand in)
     sec.gnd = K.ground ? K.ground(cur, root, Y, toW, sec, cut ? 0 : dt) : null;
     // (where the real snow is under a point of the figure, as a height in the figure's own frame: the board's hands are kept off it. The figure's
     // frame is tilted with the hill, so on a carve across a slope the snow beside the board is not at the board's height: the front hand, put down
-    // to the snow on a deep toe carve, went 3 cm into it, owner 2026-11-23 "拐弯的时候手插到雪里面了")
+    // to the snow on a deep toe carve, went 3 cm into it, owner 2026-11-23 )
     sec.gDn = [-X[1], -Y[1], -Z[1]];      // (straight down, the real gravity, in the figure's frame: the figure's own y is the slope's normal)
     sec.snowY = typeof Course !== 'undefined' ? q => { const w = toW(q); return q[1] + (Course.height(w[0], w[2], 0.5) - w[1]) / Math.max(Y[1], 0.3); } : null;
     sec.vb = st.hm.v ? -v3.dot(st.hm.v, Z) : 0;      // (how fast the body is going forward, for the stroke: see hand)
@@ -1420,7 +1420,7 @@ fn hdBuff(p: vec3f) -> f32 { return skMin(skMin(skEll(p, ${E3(H.face, 0)}, ${E3(
     cloth(s.J); s.hem = st.hm.o;
     const R = m4.fromBasis(X, Y, Z, [root.pos[0] - origin[0], root.pos[1] - origin[1], root.pos[2] - origin[2]]), M = skinMats(s);
     for (let i = 0; i < K.NB; i++) boneData.set(m4.mul(R, M[i]), i * 16);
-    K.world.M = M;          // (the bones in the figure's own frame: 一起滑 (99b_net.js) sends them to the others on the mountain)
+    K.world.M = M;          // (the bones in the figure's own frame: Ski together (99b_net.js) sends them to the others on the mountain)
     if (gfx) gfx.updateTexture(boneTex, 0, 0, 4, 32, boneData);
     const W = K.world; W.root = R; W.J = s.J; W.X = X; W.Y = Y; W.Z = Z; W.hb = s.hb;
     // the skis (tail to tip) and the poles (fist to tip) in render space, each [a, b]: the motion blur leaves them sharp, as it does the body (09_post.js)
@@ -1455,7 +1455,7 @@ fn hdBuff(p: vec3f) -> f32 { return skMin(skMin(skEll(p, ${E3(H.face, 0)}, ${E3(
     gfx.draw(pipe, { u: { p: clo.p, q: clo.q, r: nite, s: K.lensCut || CUT0, c: COL0, w: cw }, tex: { tBones: boneTex, tDetail: Tex.detail, tShadow: shadowTex, tSky: skyTex, tSkin: skinTex, tSkinN: skinNrm, tSkinM: skinOrm }, vb: [vb, vb2], ib, count });
   };
   K.drawShadow = function () { wantBody(); gfx.draw(pipeShadow, { u: { p: [0, 0, 0, 0] }, tex: { tBones: boneTex }, vb: [vb, vb2], ib, count }); };
-  // ---- 一起滑 (99b_net.js): the other skiers on the mountain are this same figure, drawn again from bones that came over the network.
+  // ---- Ski together (99b_net.js): the other skiers on the mountain are this same figure, drawn again from bones that came over the network.
   // K.otherTex(): a bone texture of their own; K.otherBones(tex, R, M): R the figure's place (render space), M its bones in its own frame;
   // K.drawOthers(list, shadowTex, skyTex) / K.drawOthersShadow(list): each {tex, col: [r, g, b, 1] the jacket's colour}
   const COL0 = [0, 0, 0, 0], oData = new Float32Array(4 * 32 * 4), OCLO = { p: [0.25, 0.25, 0.35, 0.35], q: [0.5, 0.5, 1, 1] };

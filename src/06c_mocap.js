@@ -8,7 +8,7 @@
 // is held there as long as the turn is held, and is let go back to the next edge change (0.5 -> 1); the phase only ever goes forward within a
 // turn, and it is 1 exactly where the lean crosses zero, which is phase 0 of the next turn, mirrored: no jump anywhere. How much of the
 // motion: as much as the turn leaned, against how far the filmed skier leaned (36 degrees).
-if (typeof Variants !== 'undefined') Variants.def('mocap', '人物动作数据', [['a', '原来'], ['b', '真人视频']], 'b');
+if (typeof Variants !== 'undefined') Variants.def('mocap', "Skier motion data", [['a', "Original"], ['b', "Live-action footage"]], 'b');
 const Mocap = (() => {
   const D = MOCAP_DATA.cc, N = 32, LEG = 0.86;
   const neg = a => a.map(v => -v), cat = (a, b) => a.concat(b);

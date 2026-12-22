@@ -269,7 +269,7 @@ const Fpv = (() => {
 
   // ---- where the hands are held, seen from the eyes (Variants 'fphand' b)
   // A skier holds the hands out in front, a little wider than the shoulders, elbows bent: "where you can see them" is how it is taught, and it is
-  // how they show in a helmet camera's picture (ski/fpv/参考图: a fist in each lower corner, the shafts running down and back out of the
+  // how they show in a helmet camera's picture (ski/fpv/: a fist in each lower corner, the shafts running down and back out of the
   // picture). The figure is posed to be seen from five metres: its head is well forward over its hands, its arms all but straight, and from
   // the lens over that head its fists were straight down, under the foot of the picture (measured 2026-11-18, 40 s of linked turns: both
   // hands out of the picture 97% of the time on the snow, 0.1-0.3 m ahead of the lens and 0.6 m under it). What was done about it only ever
@@ -278,7 +278,7 @@ const Fpv = (() => {
   // double-pole stroke, a hand thrown up by a bump) is kept: the hand's place off the shoulder, less its own slow average (mean, about a second).
   // out: m to the side of the lens; dn: m below it; fw: m ahead; keep: how much of the figure's own motion is kept; reach: the most from shoulder to fist (m).
   const CARRY = F.CARRY = { out: 0.30, dn: 0.50, fw: 0.26, keep: 0.85, mean: 1.1, reach: 0.52 };
-  if (typeof Variants !== 'undefined') Variants.def('fphand', '第一视角手位', [['a', '原来'], ['b', '手在面前']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('fphand', "First-person hand position", [['a', "Original"], ['b', "Hands forward"]], 'b');
   const LENSCUT = F.LENSCUT = [0.80, 1.00, 0, 0], YAWMAX = 0.6;
   const carryOn = () => typeof Variants === 'undefined' || Variants.val.fphand !== 'a';
   F.carryOn = carryOn;

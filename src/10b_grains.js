@@ -65,7 +65,7 @@ fn vert(a: VIn) -> VOut {
           // between flashes: what a crystal scatters forward. Against the sun every one of them is a point of light; away from it, nothing
           e += M.cq.z * min(hg(mu, 0.8) * 12.566, 12.0) * (0.3 + 0.7 * fract(seed * 3.37));
           // and what any grain does in sunlight whichever way it is seen: a speck of white, lit on the side toward the sun. So thrown snow
-          // reads as grit and not only as smoke, front-lit and side-lit too (the owner: '主动摩擦起来的雪' has to show its particles)
+          // reads as grit and not only as smoke, front-lit and side-lit too (the owner: '' has to show its particles)
           e += M.cr.y * (0.4 + 1.2 * fract(seed * 5.13)) * (0.45 + 0.55 * saturate(-mu * 0.5 + 0.5));
           var gc: vec3f = U.sunCol.rgb * (e * vis * M.cp.z);
           // the headlamp: crystals in its beam flash back at it, and the lens is just behind it
@@ -227,8 +227,8 @@ const Grains = (() => {
   // the owner's choices. sparkle: a = none of this (the spray's own grains only), b = as real backlit spray measures, c = a little more.
   // clumps: a = none, b = as many as real turns and landings throw, c = more
   if (typeof Variants !== 'undefined') {
-    Variants.def('sparkle', '闪光', [['a', '没有冰晶群'], ['b', '真实'], ['c', '再多一点']], 'b');
-    Variants.def('clumps', '雪团', [['a', '没有'], ['b', '真实'], ['c', '多一些']], 'b');
+    Variants.def('sparkle', "Sparkle", [['a', "No swarms"], ['b', "Realistic"], ['c', "Even more"]], 'b');
+    Variants.def('clumps', "Snow clumps", [['a', "None"], ['b', "Realistic"], ['c', "More"]], 'b');
   }
   const GRK = { a: 0, b: 1, c: 1.6 }, SPK = { a: 0, b: 1, c: 1.7 }, CLK = { a: 0, b: 1, c: 2.2 };
   const GNK = { a: 0, b: 1, c: 1.8 }, gritN = () => typeof Variants !== 'undefined' ? GNK[Variants.val.sparkle] ?? 1 : 1;

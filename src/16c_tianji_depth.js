@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- TianjiDepth: Strategy B (4K Panorama + Real-Time 2.5D Depth-Map Parallax Reprojection + Depth-Occluded Clouds)
-// For Map 2 (天脊峰 / Grand Crest, style: 'alpine').
+// For Map 2 (Grand Crest / Grand Crest, style: 'alpine').
 // build.js copies data/tianji_depth.jpg to dist/assets/tianji_depth.jpg for on-demand lazy-loading.
 // Integration interface for 05_sky.js / 16_vista.js:
 //   - Call TianjiDepth.init(gfx) outside any render pass (e.g. inside Vista.init / Vista.ensureAlpine).

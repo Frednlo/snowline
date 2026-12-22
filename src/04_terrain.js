@@ -115,7 +115,7 @@ function snowData(sunAz, only) {          // (only: 'snow' or 'fine', one of the
 // Round the skier the snow is drawn as a patch of fine mesh in place of the terrain's own half-metre cells, so that the tracks there (17_tracks.js)
 // are real relief and the skis lie in them: `m` metres square (a whole number of cells), `sub` quads to a cell (2.5 cm: two texels of the track map)
 const PATCH = { m: 6, sub: 20 };
-if (typeof Variants !== 'undefined') Variants.def('patchd', '脚下雪面网格', [['a', '一直最密'], ['b', '按画面高度']], 'b');
+if (typeof Variants !== 'undefined') Variants.def('patchd', "Snow mesh underfoot", [['a', "Always finest"], ['b', "Match screen height"]], 'b');
 
 const Terrain = (() => {
   const T = { lift: [0, 0], LEVELS: 8, N: 256, G: 128, BIAS: 24, levels: [], ready: false, sheen: 0.55 };
@@ -274,7 +274,7 @@ const Terrain = (() => {
   // instead of every level that happens to scroll at once making a 60 ms frame of it on a phone. The window itself moves at once; each
   // level keeps count of the rows still owed at its four edges (pend: -x, +x, -z, +z) and nothing reads them until they are made.
   // First in, first out, coarse levels before fine as before: a strip made late still finds every older strip of its level in place.
-  if (typeof Variants !== 'undefined') Variants.def('pslice', '地形滚动', [['a', '当帧做完'], ['b', '分摊到多帧']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('pslice', "Terrain streaming", [['a', "Build in one frame"], ['b', "Spread across frames"]], 'b');
   const SQ = [], sliceOn = () => typeof Variants === 'undefined' || Variants.val.pslice !== 'a';
   T.queue = SQ;
   function stripJob(L, r, side, n, mg) { SQ.push({ L, r, side, n, mg }); L.pend[side] += n; }
@@ -455,7 +455,7 @@ const Terrain = (() => {
   // the rock on the walls is the owner's to choose: a, spots where the face is steepest (as delivered); b, bands along the beds of the strata
   // with snow on every bench; c, the same with more of each wall bare. [blend toward bands, extra rock]
   const RockV = { a: [0, 0], b: [1, 0], c: [1, 0.06] };
-  if (typeof Variants !== 'undefined') Variants.def('rock', '岩壁', [['a', '斑块'], ['b', '岩带'], ['c', '多岩']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('rock', "Rock walls", [['a', "Patches"], ['b', "Bands"], ['c', "Rocky"]], 'b');
   const uni = { lv: [0, 0, 0, 0], tc: [0, 0, 0, 0], p: [0, 0, 0, 0], pt: [0, 0, 0, 0], pk: [0, 0, 0, 0], alp: [0, 0, 0, 0] }, uniS = { lv: uni.lv, tc: uni.tc, p: uni.p, pt: [0, 0, 0, 0], pk: [0, 0, 0, 0], tb: [0, 0, 0, 0] };   // (uniS: for the shadow map, which knows no patch)
   const rockV = () => RockV[typeof Variants !== 'undefined' && Variants.val.rock] || RockV.a;
   T.rockNow = () => { const rv = rockV(); uni.pt[0] = rv[0]; uni.pt[1] = rv[1]; }; T.rockNow();      // (at load, and for tests: no easing)
@@ -503,7 +503,7 @@ const Terrain = (() => {
   }
   // the ordinary screen (Variants 'tcull' b): the tiles of each level that lie wholly outside the camera's view to the left or right are
   // not drawn. Measured on the user's iPhone the terrain is a quarter to a third of the frame; behind and beside the camera is most of it
-  if (typeof Variants !== 'undefined') Variants.def('tcull', '地形裁剪', [['a', '整圈都画'], ['b', '只画看得见的块']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('tcull', "Terrain culling", [['a', "Draw all blocks"], ['b', "Draw visible blocks"]], 'b');
   const viewTan = { L: 0, R: 0, B: 0, T: 0 };
   T.draw = function (origin, shadowTex, skyTex, sunTau, eye, frustum) {
     if (!frustum && typeof Render !== 'undefined' && Render.cam && (typeof Variants === 'undefined' || Variants.val.tcull !== 'a')) {

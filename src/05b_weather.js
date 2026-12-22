@@ -9,14 +9,14 @@
 //   Weather.levels (clear / light / heavy / storm / aurora), .level, .auto / .setAuto(on) (the day's own weather, the default), .set(id) (eases there and holds it), .set(id, true) (there at once), .flash(opt), .sun(v)
 //   .tune / .configure(o) / .spellAt(t): the probabilities, the lengths, the fade and the seed (developer mode edits these)
 //   .shown(): what the corner should say (including thunderstorms and aurora)
-//   For others to read: .k (0 clear or light .. 1 heavy), .dust (0 a bare sky .. 1 the diamond dust of 小雪), .kc (cloud), .ks (snowfall), .v, .wind, .hush
+// For others to read:.k (0 clear or light.. 1 heavy).dust (0 a bare sky.. 1 the diamond dust of Light snow).kc (cloud).ks (snowfall).v.wind.hush
 const STORM_BOLT_GAIN = 2.4;
 const STORM_RANGE_MIN = 2.8, STORM_RANGE_MAX = 8.1;
 const STORM_UPPER_NEAR = 3.18, STORM_UPPER_FAR = 3.92;
 const stormRangeForDistance = dist => clamp(1.95 + 0.0022 * dist, STORM_RANGE_MIN, STORM_RANGE_MAX);
 const Weather = (() => {
-  const forecastLevels = [['clear', '晴'], ['light', '小雪'], ['heavy', '大雪'], ['storm', '雷暴']];
-  const W = { forecastLevels, levels: [...forecastLevels, ['aurora', '极光']], level: 'clear', k: 0, dust: 0, kc: 0, ks: 0, storm: 0, v: 1, hold: null, wind: 1, hush: 0, gust: 0, ramp: 7,
+  const forecastLevels = [['clear', "Clear"], ['light', "Light snow"], ['heavy', "Heavy snow"], ['storm', "Thunderstorm"]];
+  const W = { forecastLevels, levels: [...forecastLevels, ['aurora', "Aurora"]], level: 'clear', k: 0, dust: 0, kc: 0, ks: 0, storm: 0, v: 1, hold: null, wind: 1, hush: 0, gust: 0, ramp: 7,
     off: [0, 0, 0], cloud: [0, 0], windNow: [1.2, 0, 0.4], F: 0, fl: null, flashes: 0, flashAt: -1, ex: null, hole: [0.6, 0, 0, 0], cityK: 1, cityOut: 0 };
   // the two kinds of heavy snow the owner can pick between (Variants 'snow'). a: snow showers under a broken sky, the sun out for a while now and
   // then (the owner's own words); b: a blizzard, thicker and windier, the sun seldom out (and then mostly as a pale disc), lightning more often.
@@ -27,7 +27,7 @@ const Weather = (() => {
     b: { sig: 0.0034, D: 760, sky: 2.3, hid: [24, 58], out: [5, 11], thin: 0.55, flash: [11, 30], wind: 7.5, gust: 0.5, flakes: 1.35, seed: 51137 },
   };
   const kind = () => (typeof Variants !== 'undefined' && KIND[Variants.val.snow]) ? Variants.val.snow : 'a';
-  if (typeof Variants !== 'undefined') Variants.def('snow', '大雪样式', [['a', '阵雪'], ['b', '暴风雪']], 'a');
+  if (typeof Variants !== 'undefined') Variants.def('snow', "Heavy snow style", [['a', "Showers"], ['b', "Blizzard"]], 'a');
   W.kind = kind; W.KIND = KIND;
   // (what moves on screen when the kind is changed is eased there over a second or two: no snap)
   const NUM = ['sig', 'D', 'sky', 'wind', 'gust', 'flakes']; W.P = Object.assign({}, KIND[kind()]);
@@ -109,7 +109,7 @@ const Weather = (() => {
   function atRel(x) {
     const key = tuneKey();
     if (key !== cache.key) cache = { key, spells: [], lo: 0, hi: 0, t0: 0, t1: 0 };
-    if (!cache.spells.length) { const s = roll(0, null); cache.spells.push(s); cache.t1 = s.dur; cache.hi = 1; }     // spell 0 is the opening 小雪, so the one before it can avoid it
+    if (!cache.spells.length) { const s = roll(0, null); cache.spells.push(s); cache.t1 = s.dur; cache.hi = 1; }     // spell 0 is the opening Light snow, so the one before it can avoid it
     let guard = 0;
     while (x >= cache.t1 && guard++ < 100000) { const prev = cache.spells.length ? cache.spells[cache.spells.length - 1].id : null; const s = roll(cache.hi, cache.hi ? prev : null); cache.spells.push(s); cache.t1 += s.dur; cache.hi++; }
     while (x < cache.t0 && guard++ < 100000) { const avoid = cache.spells.length ? cache.spells[0].id : null; const s = roll(cache.lo - 1, avoid); cache.spells.unshift(s); cache.t0 -= s.dur; cache.lo--; }

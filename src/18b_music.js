@@ -20,7 +20,7 @@ const Music = (() => {
   // plucked line lives, and the faster the more); b, 4 dB up. And the title page: a, silent until the first push (as delivered); b, the bed
   // and the slowest layer 6 dB down while the title is up, carried on without a break into the run
   const LevelV = { a: 1, b: 1.585 };
-  if (typeof Variants !== 'undefined') { Variants.def('mlevel', '音乐音量', [['a', '原来'], ['b', '大一点']], 'b'); Variants.def('tmusic', '标题页音乐', [['a', '没有'], ['b', '有']], 'a'); }
+  if (typeof Variants !== 'undefined') { Variants.def('mlevel', "Music volume", [['a', "Original"], ['b', "Louder"]], 'b'); Variants.def('tmusic', "Title music", [['a', "None"], ['b', "On"]], 'a'); }
   const vOf = n => typeof Variants !== 'undefined' ? Variants.val[n] : null;
   MU.titleOn = () => vOf('tmusic') === 'b';
   const MIX = { pad: 1.15, arp: 1.1, bass: 0.7, shim: 1.3, lead: 1.25, air: 1, ring: 1.35 };       // the layers against each other (set by measuring each one alone)
@@ -134,7 +134,7 @@ const Music = (() => {
     const arpB = bus('arp', 1, 0.3, 0.5), arpLP = biq('lowpass', 2200, 0.5); chain(arpLP, arpB); kr(arpLP.frequency); const arpV = [0, 1, 2, 3, 4].map(() => voice(arpLP));
     const shB = bus('shim', 0.7, 0.6, 0.6), shV = [0, 1, 2, 3].map(() => voice(shB)); shB.gain.value = 1;
     const ldB = bus('lead', 1, 0.5, 0.45), ldV = [0, 1].map(() => voice(ldB)); ldB.gain.value = 1;
-    // ---- 光圈 (用户 2026-11-18 22:58 UTC: 通过这个圈的话，音乐会根据这个来蹦一个音，好听，有一种反馈): through a ring the score answers
+    // ---- Rings (player 2026-11-18 22:58 UTC): through a ring the score answers
     // with a struck glass note from the chord sounding at that moment (so it can never clash), an octave over the lead, with its fifth
     // above it soft. Ring after ring through without a miss the notes climb the chord, a run going up; a miss starts the climb again
     // from the bottom. Struck at once, not held for the beat (a reply that waits a sixteenth feels late); the echo puts it on the beat

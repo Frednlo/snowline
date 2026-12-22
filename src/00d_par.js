@@ -16,7 +16,7 @@ const Par = (() => {
     };
     return P;
   }
-  // the script the page is running: its text where it sits in the page (the web), or its address (the 小红书 package's app.js)
+  // the script the page is running: its text where it sits in the page (the web), or its address (the Xiaohongshu mini app package's app.js)
   let src = null, srcUrl = null; try { const s = document.currentScript; if (s && s.src) srcUrl = s.src; else if (s) src = s.textContent; } catch (e) { }
   const pool = [], queue = []; let seq = 0, url = null;
   function collect(o, out, d) {           // the buffers of the typed arrays in a result go across without a copy
@@ -28,7 +28,7 @@ const Par = (() => {
   P.start = function (n, state) {
     /*native{*/if (self.COLD_SMOKE?.nativeWindow) return false; // The offline bundle has no worker bootstrap.
     /*}native*/
-    // (/*web{*/ … /*}web*/: the 小红书 小工具 forbids threads, tools/build-xhs.js; there the page makes everything itself)
+    // (/*web{*/ … /*}web*/: the Xiaohongshu mini app forbids threads, tools/build-xhs.js; there the page makes everything itself)
     /*web{*/
     if (P.n || (!src && !srcUrl) || typeof Worker === 'undefined') return false;
     if (src) { try { url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); } catch (e) { return false; } }

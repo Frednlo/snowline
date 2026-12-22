@@ -26,7 +26,7 @@ const Clouds = (() => {
   // at that range are scraps: torn, ragged underneath, thin enough to see the blue through, and softened by the air in front. Versions:
   // a as it was, b torn scraps (rag), c no small ones at all. (each cloud's rag and presence ease over a few seconds: nothing snaps)
   const VCU = typeof Variants !== 'undefined' ? Variants : { val: {}, def() { } };
-  VCU.def('cu', '小云', [['a', '现在的'], ['b', '碎云'], ['c', '去掉小云']], 'c');
+  VCU.def('cu', "Small clouds", [['a', "Current"], ['b', "Broken"], ['c', "None"]], 'c');
   const small = c => smooth(0.27, 0.16, c.w);
   let lastU = -1;
   let gfx, volTex, volT, pipeVol, pipeBake, pipeDraw, pipeSea, pipeSun, sunT, order;
@@ -70,8 +70,8 @@ const Clouds = (() => {
   // they ride the wind at their level: the nearer ones (higher in the picture) cross the sky faster; round behind you and in again
   // (Variants 'vary' b: every mountain but the first has its own arrangement of the sky: the clouds turned round together by up to half a
   // radian, the nebula moved along the sky (12_nebula.js). The sun, the moon and the city keep their bearings: everything the key light
-  // touches is built for that one bearing, and the city's is written into the sky shader. 寒烟山 keeps the sky it always had)
-  if (typeof Variants !== 'undefined') Variants.def('vary', '远景随山变', [['a', '不变'], ['b', '每座山不同']], 'a');
+  // touches is built for that one bearing, and the city's is written into the sky shader. Mount Cold Smoke keeps the sky it always had)
+  if (typeof Variants !== 'undefined') Variants.def('vary', "Mountain-specific backdrop", [['a', "Fixed"], ['b', "Unique per mountain"]], 'a');
   C.skyOf = function () {
     if (typeof Course !== 'undefined' && Course.alpine) return [0.85, 0.48, 0.04];
     if (typeof Variants === 'undefined' || Variants.val.vary !== 'b' || typeof Course === 'undefined' || !Course.seed || Course.seed === 261111) return [0, 0, 0];

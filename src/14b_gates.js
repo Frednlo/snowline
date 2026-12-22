@@ -20,7 +20,7 @@ const Gates = (() => {
     b: { FH: 2.55, YA: 1.90, RX: 0.27, TH1: 2.20, Y0: 0.80, cx: 0.22, cy: 1.06, bel: 0.25, bp: 0.70, ch: [1.30, 0.22, 0.034, 0.36] },
   };
   const NA = 16, NB = 56;
-  if (typeof Variants !== 'undefined') Variants.def('flag', '跳台旗', [['a', '宽旗'], ['b', '羽毛旗']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('flag', "Jump flags", [['a', "Wide flags"], ['b', "Feather flags"]], 'b');
   const cutId = () => (typeof Variants !== 'undefined' && CUTS[Variants.val.flag]) ? Variants.val.flag : 'b';
   const LOX = 0.11, LOZ = 0.62, LSINK = 0.085, LFY = GATE_K.LFY;   // where the lantern stands from the foot of the pole (in front of the cloth, up the hill), how deep it is pressed into the snow, how high its flame is
   const MAXG = 12, DV = 2000, DI = 10800, PV = 1800, PIX = 6400, DS = 11, PS = 10;       // jumps kept at once; room per jump in the sheets' buffers; floats per vertex

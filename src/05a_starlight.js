@@ -1,7 +1,7 @@
 // Mount Cold Smoke has a standalone Rose Nebula preset and a scheduled aurora on its first night.
 const Starlight = (() => {
   const defaultLook = 'c';
-  Variants.def('starlight', '雪地场景', [['c', '首夜粉金极光'], ['a', '粉金星云'], ['b', '原版雪山']], defaultLook);
+  Variants.def('starlight', "Snow scene", [['c', "Rose-Gold Aurora on the first night"], ['a', "Rose Nebula"], ['b', "Original mountain"]], defaultLook);
   const az = -0.19, el = 0.11;
   const light = {
     dir: [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)],

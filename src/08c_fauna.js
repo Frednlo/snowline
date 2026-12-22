@@ -10,7 +10,7 @@
 // Fauna.stats (what each kind cost at load). For tests: Fauna.pose, Fauna.clear, Fauna.seed. All of it is made, moved and drawn through
 // the deer's own doors (Deer.init, update, draw, drawShadow, pipes), so nothing else in the game needs to know these animals exist.
 const Fauna = (() => {
-  const F = { ready: false, enabled: true, kinds: [{ id: 'deer', name: '鹿' }, { id: 'hare', name: '雪兔' }, { id: 'fox', name: '狐狸' }, { id: 'ibex', name: '北山羊' }, { id: 'eagle', name: '金雕' }], sp: {}, live: [], stats: {} };
+  const F = { ready: false, enabled: true, kinds: [{ id: 'deer', name: "Deer" }, { id: 'hare', name: "Snow hare" }, { id: 'fox', name: "Fox" }, { id: 'ibex', name: "Ibex" }, { id: 'eagle', name: "Golden eagle" }], sp: {}, live: [], stats: {} };
   const SLOT = 32, NSLOT = 8, ROWS = SLOT * NSLOT, boneData = new Float32Array(4 * ROWS * 4);
   let gfx, pipe, pipeShadow, boneTex;
 
